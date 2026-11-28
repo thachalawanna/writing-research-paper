@@ -12,7 +12,7 @@ nav{display:grid;gap:4px}nav button{text-align:left;background:none;border:0;pad
 .panel,.item{background:white;border:1px solid var(--line);border-radius:14px;padding:19px;margin:0 0 13px}.panel .item{background:#fbfcfa;padding:14px}.section-head{margin-bottom:16px}.section-head p{color:var(--muted)}label{display:block;font-size:14px;font-weight:650;margin:11px 0 5px}.hint{display:block;margin:0 0 5px;font-weight:400}input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #cbd8cf;border-radius:8px;background:white;padding:9px 10px}textarea{min-height:91px;resize:vertical;display:block}button{border:1px solid #cbd8cf;border-radius:8px;padding:8px 11px;background:white;font-weight:600;line-height:1.35}button:hover{filter:brightness(.96)}.primary{background:var(--green);color:white;border-color:var(--green)}.subtle{color:var(--muted)}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.item-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.item-head h3{margin:0}.review ul{padding-left:19px;margin:8px 0}.review li{margin:8px 0;font-size:13px}.review li button{display:inline;text-align:left;padding:0;border:0;font-weight:400;color:#754727}.tag{font-size:12px;font-weight:650;background:#e8f1e9;color:#245540;padding:4px 8px;border-radius:20px;white-space:nowrap}.status-line{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}.preview{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--line);border-radius:14px;padding:22px;font:17px/1.65 Georgia,serif}.diagram{max-width:100%;max-height:420px;display:block;margin:12px auto}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px;vertical-align:top;overflow-wrap:anywhere}.footer-actions{display:flex;justify-content:space-between;gap:10px;margin-top:15px}dialog{width:min(90vw,680px);border:1px solid var(--line);border-radius:13px;padding:22px;color:var(--ink)}dialog::backdrop{background:#172d26aa}dialog textarea{min-height:230px}.notice{background:#f7efdd;padding:10px 12px;border-radius:8px;color:#62451e;margin:10px 0}#message{margin:0;font-size:13px}.check{display:flex;gap:8px;align-items:start}.check input{margin-top:6px}.title-choice{text-align:left;width:100%;margin-bottom:5px}details{margin-top:12px}summary{cursor:pointer;font-weight:650}.print-manuscript{display:none}
 @media(max-width:1120px){.shell{grid-template-columns:185px minmax(0,1fr)}.review{grid-column:2;position:static}}@media(max-width:690px){.shell{display:block;padding-top:14px}aside{position:static;margin-bottom:13px}nav{display:flex;overflow:auto}nav button{flex:0 0 auto}nav button:nth-child(n+4){max-width:180px}aside .progress{margin-bottom:5px}.row{grid-template-columns:1fr}.review{margin-top:15px}.hero{padding:18px}.panel{padding:15px}}
 @media print{body{background:white}.shell,header,dialog{display:none!important}.print-manuscript{display:block;color:black;font:12pt/1.5 "Times New Roman",serif}.print-manuscript h1{font: bold 19pt "Times New Roman",serif}.print-manuscript h2{font:bold 14pt "Times New Roman",serif;break-after:avoid}.print-manuscript p{white-space:pre-wrap}.print-manuscript figure{break-inside:avoid}.print-manuscript table{font-size:10pt}}
-.draft-trigger{margin:2px 0 5px;color:var(--green)}.manual-editor{margin:2px 0 10px}.manual-editor summary{font-size:13px;color:var(--muted)}#dialog{max-height:90vh;overflow:auto}#dialog form{margin-top:10px}</style>
+.draft-trigger{margin:2px 0 5px;color:var(--green)}.manual-editor{margin:2px 0 10px}.manual-editor summary{font-size:13px;color:var(--muted)}#dialog{max-height:90vh;overflow:auto}#dialog form{margin-top:10px}.draft-controls{margin:8px 0}.draft-controls input[type=number]{width:110px}.draft-controls .hint{margin:5px 0}</style>
 </head>
 <body>
 <header><div class="brand"><span class="mark" aria-hidden="true">R</span> Research Writing Studio</div><div class="header-actions"><span id="save-status" role="status">บันทึกในเบราว์เซอร์</span><button id="project" type="button">จัดการโครงการ</button><button id="open-preview" type="button">ดูต้นฉบับ</button></div></header>
@@ -455,18 +455,64 @@ function draftCopy(notes, instructions, kind, revision, current) {
     return /[.!?]$/.test(line)?line:line+'.';
   }).join(' ');
 }
+function fitDraftWords(source, goal){
+  if(!goal||count(source)<=goal)return source;
+  const sentences=source.match(/(?:\[[^\]]+\]|.+?)(?:[.!?](?=\s|$)|$)/gs)||[];
+  const required=sentences.filter(sentence=>sentence.trim().startsWith('['));
+  const paragraphs=sentences.filter(sentence=>!required.includes(sentence));
+  const kept=[];
+  for(const sentence of paragraphs){
+    if(count([...kept,sentence,...required].join(' '))>goal)break;
+    kept.push(sentence.trim());
+  }
+  return kept.length?[...kept,...required.map(sentence=>sentence.trim())].join(' '):source;
+}
 function addDraftButtons(){
   for(const target of $('main').querySelectorAll('textarea[data-field],textarea[data-group]')){
     const label=target.labels?.[0]?.textContent || 'Research text';
+    const kind=target.dataset.field||target.dataset.key;
     const trigger=document.createElement('button');
     trigger.type='button';trigger.className='draft-trigger';
-    trigger.textContent=target.value.trim()?'ดู / ทำร่างใหม่':'สร้างร่าง';
-    trigger.setAttribute('aria-label','สร้างร่าง '+label);
+    trigger.textContent='ตัวเลือกการเขียน';
+    trigger.setAttribute('aria-label','ตัวเลือกการเขียน '+label);
     const editor=document.createElement('details');
     editor.className='manual-editor';
-    const toggle=document.createElement('summary');toggle.textContent='ดู / แก้ไขข้อความที่ใช้';editor.open=Boolean(target.value.trim());
-    target.before(trigger,editor);editor.append(toggle,target);
+    const toggle=document.createElement('summary');toggle.textContent='ดู / แก้ไขร่าง';editor.open=Boolean(target.value.trim());
+    const controls=document.createElement('div');
+    controls.className='draft-controls';
+    controls.innerHTML='<label for="'+target.id+'-words">จำนวนคำที่ต้องการ</label><div class="actions"><input id="'+target.id+'-words" type="number" min="1" max="5000" step="1" placeholder="'+(kind==='abstract'?'200':'เช่น 100')+'"><button type="button" class="primary">ยอมรับ</button><button type="button">ยกเลิก</button><button type="button">ทำใหม่</button></div><p class="hint" role="status"></p>';
+    const goal=controls.querySelector('input');
+    if(kind==='abstract')goal.value='200';
+    const [accept,cancel,redo]=controls.querySelectorAll('button');
+    const status=controls.querySelector('[role=status]');
+    let accepted=target.value;
+    let source=accepted;
+    let revision=0;
+    const report=message=>{status.textContent=(message?message+' · ':'')+count(target.value)+' คำ'+(goal.value?' / เป้าหมาย '+goal.value+' คำ':'');};
+    target.before(trigger,editor);editor.append(toggle,controls,target);
     trigger.addEventListener('click',()=>showDraft(target,label,editor,trigger));
+    target.addEventListener('input',event=>{event.stopPropagation();report('รอตรวจ');});
+    goal.addEventListener('input',()=>report(''));
+    accept.onclick=()=>{
+      if(!target.value.trim()){report('ยังไม่มีร่างให้ยอมรับ');return;}
+      accepted=target.value;source=accepted;update(target);report('บันทึกแล้ว');
+    };
+    cancel.onclick=()=>{target.value=accepted;source=accepted;revision=0;report('กลับไปใช้ข้อความเดิมแล้ว');};
+    redo.onclick=()=>{
+      if(goal.value&&!goal.checkValidity()){goal.reportValidity();return;}
+      if(target.value!==accepted&&revision===0)source=target.value;
+      const original=source||accepted||titleBasedText(step).fields[kind]||'';
+      if(!original.trim()){report('ยังไม่มีข้อความสำหรับทำร่างใหม่');return;}
+      revision++;
+      const modified=original.replace(/^The research focuses on /,'This research examines ')
+        .replace(/^The study proposes /,'The proposed study will assess ')
+        .replace(/^The evaluation will use /,'The evaluation will draw on ');
+      const draft=revision%2?modified:original;
+      target.value=fitDraftWords(draft,Number(goal.value));
+      report(goal.value&&count(target.value)!==Number(goal.value)?'ร่างใหม่พร้อมตรวจ · จำนวนคำอาจต่างจากเป้าหมายเพื่อคงประโยคสมบูรณ์':'ร่างใหม่พร้อมตรวจ');
+    };
+    target.addEventListener('draftaccepted',()=>{accepted=target.value;source=accepted;revision=0;report('บันทึกแล้ว');});
+    report('');
   }
 }
 function showDraft(target,label,editor,trigger){
@@ -503,7 +549,7 @@ function showDraft(target,label,editor,trigger){
   $('draft-apply').onclick=()=>{
     if(!$('draft-result').value.trim()){$('draft-status').textContent='สร้างหรือวางผลลัพธ์ก่อน';return;}
     target.value=$('draft-result').value;update(target);editor.open=true;
-    trigger.textContent='ดู / ทำร่างใหม่';$('dialog').close();target.focus();
+    target.dispatchEvent(new Event('draftaccepted'));$('dialog').close();target.focus();
   };
 }
 
