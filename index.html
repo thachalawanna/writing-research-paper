@@ -533,6 +533,48 @@ function makeOldSolutions(value,total,wordGoal=0){
   return entries.slice(0,total).map((entry,i)=>(i+1)+'. '+fitDraftWords(entry,wordGoal?Math.max(1,Math.floor(wordGoal/total)-1):0)).join('\n\n');
 }
 
+function reviseOldSolutions(notes,instructions,total,revision){
+  if(!/\b(new|different|another|replace|well[- ]known|established|renowned|advanced|too simple|specific)\b|ใหม่|ที่รู้จัก|เป็นที่ยอมรับ|เฉพาะเจาะจง|ง่ายเกิน/i.test(instructions)){
+    return makeOldSolutions(notes,total);
+  }
+  const subject=[field('title'),field('task'),field('context'),instructions].join(' ');
+  const groups=[
+    [/credit|loan|default|สินเชื่อ|เครดิต/i,[
+      ['Logistic regression credit scorecard','Estimate default probability from borrower and loan characteristics. Evaluate calibration and changes in borrower profiles.'],
+      ['Random forest credit scoring','Aggregate decisions from multiple trees to capture nonlinear borrower patterns. Assess the stability and explainability of its scores.'],
+      ['Gradient-boosted trees','Fit trees sequentially to improve credit-risk classification. Check calibration, tuning sensitivity, and performance on later loan cohorts.']
+    ]],
+    [/fraud|anomal|ฟอกเงิน|ทุจริต/i,[
+      ['Expert-rule transaction screening','Apply rule thresholds to transaction attributes and flag combinations for review. Measure false alerts and check how quickly rules become outdated.'],
+      ['Isolation Forest','Flag observations that are easier to isolate in the feature space. Examine its sensitivity to unusual but legitimate cases.'],
+      ['Gradient-boosted transaction classifier','Learn fraud patterns from labeled examples and rank transactions by estimated risk. Evaluate performance under class imbalance and changing behavior.']
+    ]],
+    [/recommen|restaurant|แนะนำ/i,[
+      ['Collaborative filtering','Use interactions from similar users or items to rank candidates. Examine performance for new users and items.'],
+      ['Content-based filtering','Rank items using their attributes and the user’s profile. Assess whether the recommendations cover a useful range of alternatives.'],
+      ['Matrix factorization','Learn latent user and item factors from past interactions. Assess reliability when the interaction matrix is sparse.']
+    ]],
+    [/bank|financial|ธนาคาร|การเงิน/i,[
+      ['Expert-rule decision system','Translate policy and domain knowledge into explicit decision rules. Evaluate coverage of unusual cases and the effort needed to maintain the rule set.'],
+      ['Logistic regression','Estimate the probability of a defined binary outcome from observable factors. Assess its fit when effects are nonlinear.'],
+      ['Random forest','Combine multiple decision trees to capture interactions among predictors. Examine how readily individual decisions can be explained in the application context.']
+    ]]
+  ];
+  const relevant=groups.find(([pattern])=>pattern.test(subject))?.[1]||[];
+  const general=[
+    ['Decision tree (CART)','Divide observations using explicit predictor thresholds. Evaluate sensitivity to small changes in the training data.'],
+    ['Support vector machine','Fit a maximum-margin decision boundary. Evaluate the effects of scaling and kernel selection.'],
+    ['k-nearest neighbors','Use comparable observations to infer an outcome. Check sensitivity to the distance metric and feature scaling.'],
+    ['Regularized regression','Use a penalty to constrain model coefficients. Assess whether the model can capture interactions relevant to the task.'],
+    ['Gradient boosting','Fit an ensemble that improves on earlier prediction errors. Compare tuning cost and performance under the same validation protocol.']
+  ];
+  const list=[...relevant,...general];
+  const offset=revision%list.length;
+  const alternatives=[...list.slice(offset),...list.slice(0,offset)].slice(0,total);
+  const entries=alternatives.map(([name,detail])=>name+'. '+detail);
+  while(entries.length<total)entries.push('[Identify an additional published approach and verify its relevance.]');
+  return entries.map((value,index)=>(index+1)+'. '+value).join('\n\n');
+}
 function addDraftButtons(){
   for(const target of $('main').querySelectorAll('textarea[data-field],textarea[data-group]')){
     const label=target.labels?.[0]?.textContent || 'Research text';
@@ -603,23 +645,26 @@ function showDraft(target,label,editor,trigger){
   openDialog('<h2>'+escape(label)+'</h2>'+(kind==='oldNarrative'?oldCountControl('draft-old-count',target.value):'')+
     '<label for="draft-notes">ข้อมูลหรือประโยคที่ต้องการใช้ในร่าง</label><textarea id="draft-notes" style="min-height:90px">'+escape(session.notes)+'</textarea>'+
     '<label for="draft-instructions">อธิบายผลลัพธ์ที่ต้องการ</label><textarea id="draft-instructions" style="min-height:65px" placeholder="เช่น กระชับ, เป็นรายการ, คงข้อความเดิม หรืออธิบายประเด็นที่อยากเน้น">'+escape(session.instructions)+'</textarea>'+
-    '<p class="hint">ร่างในเว็บใช้ข้อมูลที่กรอกและคำสั่งรูปแบบพื้นฐาน สำหรับคำสั่งเฉพาะ สามารถคัดลอกคำสั่งไปใช้กับเครื่องมือเขียนที่คุณเลือก แล้ววางผลกลับมาแก้ไขได้</p>'+
+    '<p class="hint">ร่างในเว็บรองรับคำสั่งพื้นฐานและการขอแนวทางชุดใหม่ สำหรับคำสั่งเฉพาะ ให้คัดลอกคำสั่งไปใช้กับเครื่องมือเขียนที่คุณเลือก แล้ววางผลกลับมาที่นี่</p>'+
     '<div class="actions"><button id="draft-generate">สร้างร่าง</button><button id="draft-redo">ทำใหม่</button><button id="draft-prompt">คัดลอกคำสั่งเฉพาะ</button></div>'+
     '<label for="draft-result">ผลลัพธ์ · แก้ไขได้</label><textarea id="draft-result" style="min-height:110px">'+escape(target.value)+'</textarea>'+
     '<p id="draft-status" class="hint" role="status"></p><div class="actions"><button id="draft-apply" class="primary">ใช้ผลลัพธ์</button></div>');
   $('dialog').querySelector('form button').textContent='ยกเลิก';
+  $('draft-result').dataset.previous=target.value;
   function readDraft(){
     session.notes=$('draft-notes').value;session.instructions=$('draft-instructions').value;
   }
   function generate(redo){
     readDraft();
+    const revision=session.revision;
     if(redo)session.revision++;
     const qty=$('draft-old-count');
     if(qty&&(!qty.value||!qty.checkValidity())){qty.reportValidity();return;}
-    const value = qty?makeOldSolutions(session.notes||target.value,Number(qty.value)):kind==='abstract' && !session.notes.trim() ? abstractDraft() : draftCopy(session.notes, session.instructions, kind, session.revision, target.value);
+    const value = qty?reviseOldSolutions(session.notes||target.value,session.instructions,Number(qty.value),revision):kind==='abstract' && !session.notes.trim() ? abstractDraft() : draftCopy(session.notes, session.instructions, kind, session.revision, target.value);
     if(!value){$('draft-status').textContent='ใส่ข้อมูลหรือประโยคที่จะใช้เป็นหลักฐานก่อนสร้างร่าง';return;}
     $('draft-result').value=value;
-    $('draft-status').textContent='ร่างพร้อมตรวจ · '+count(value)+' คำ';
+    $('draft-status').textContent=(value===$('draft-result').dataset.previous&&session.instructions.trim()?'คำสั่งนี้ยังไม่ทำให้ร่างเปลี่ยน · ใช้ปุ่มคัดลอกคำสั่งเฉพาะได้':'ร่างพร้อมตรวจ · '+count(value)+' คำ');
+    $('draft-result').dataset.previous=value;
   }
   if($('draft-old-count')){$('draft-old-count').required=true;$('draft-old-count-apply').onclick=()=>generate(false);}
   $('draft-generate').onclick=()=>generate(false);
