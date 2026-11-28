@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research Writing Studio</title>
+<style>
+:root{--paper:#f6f7f4;--ink:#192c26;--muted:#52645d;--line:#dce4dd;--green:#235c48;--soft:#e8f1e9;--white:#fff;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Leelawadee UI",sans-serif}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--green)}:focus-visible{outline:3px solid #478a72;outline-offset:3px}
+header{background:#173a30;color:white;padding:14px clamp(16px,4vw,62px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font:600 23px Georgia,serif;display:flex;align-items:center;gap:11px}.mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #9abbab;border-radius:9px;font:18px Georgia}.header-actions,.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header button{background:transparent;color:white;border-color:#719184}
+.shell{max-width:1440px;margin:auto;padding:30px clamp(14px,3vw,44px);display:grid;grid-template-columns:218px minmax(0,1fr) 274px;gap:24px;align-items:start}aside,.review{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:15px;position:sticky;top:16px}h1,h2,h3,p{margin:0 0 10px}h1{font:500 clamp(30px,5vw,54px)/1.07 Georgia,serif;letter-spacing:-.03em}h2{font:500 25px/1.25 Georgia,serif}h3{font-size:16px}.hero{background:#e5eee5;border:1px solid #d6e4d8;border-radius:17px;padding:25px clamp(17px,4vw,34px);margin-bottom:17px}.hero p{color:var(--muted);margin:10px 0 0}.caption,.hint,small{color:var(--muted);font-size:13px}.progress{height:6px;background:#e1ebe3;border-radius:10px;overflow:hidden;margin:9px 0 14px}.progress span{background:#3d8065;display:block;height:100%}
+nav{display:grid;gap:4px}nav button{text-align:left;background:none;border:0;padding:9px 10px;font-size:14px;line-height:1.4}nav button[aria-current=step]{background:var(--soft);color:#174d3a;font-weight:700}nav button:hover{background:#eff4ef}
+.panel,.item{background:white;border:1px solid var(--line);border-radius:14px;padding:19px;margin:0 0 13px}.panel .item{background:#fbfcfa;padding:14px}.section-head{margin-bottom:16px}.section-head p{color:var(--muted)}label{display:block;font-size:14px;font-weight:650;margin:11px 0 5px}.hint{display:block;margin:0 0 5px;font-weight:400}input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #cbd8cf;border-radius:8px;background:white;padding:9px 10px}textarea{min-height:91px;resize:vertical;display:block}button{border:1px solid #cbd8cf;border-radius:8px;padding:8px 11px;background:white;font-weight:600;line-height:1.35}button:hover{filter:brightness(.96)}.primary{background:var(--green);color:white;border-color:var(--green)}.subtle{color:var(--muted)}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.item-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.item-head h3{margin:0}.review ul{padding-left:19px;margin:8px 0}.review li{margin:8px 0;font-size:13px}.review li button{display:inline;text-align:left;padding:0;border:0;font-weight:400;color:#754727}.tag{font-size:12px;font-weight:650;background:#e8f1e9;color:#245540;padding:4px 8px;border-radius:20px;white-space:nowrap}.status-line{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}.preview{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--line);border-radius:14px;padding:22px;font:17px/1.65 Georgia,serif}.diagram{max-width:100%;max-height:420px;display:block;margin:12px auto}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px;vertical-align:top;overflow-wrap:anywhere}.footer-actions{display:flex;justify-content:space-between;gap:10px;margin-top:15px}dialog{width:min(90vw,680px);border:1px solid var(--line);border-radius:13px;padding:22px;color:var(--ink)}dialog::backdrop{background:#172d26aa}dialog textarea{min-height:230px}.notice{background:#f7efdd;padding:10px 12px;border-radius:8px;color:#62451e;margin:10px 0}#message{margin:0;font-size:13px}.check{display:flex;gap:8px;align-items:start}.check input{margin-top:6px}.title-choice{text-align:left;width:100%;margin-bottom:5px}details{margin-top:12px}summary{cursor:pointer;font-weight:650}.print-manuscript{display:none}
+@media(max-width:1120px){.shell{grid-template-columns:185px minmax(0,1fr)}.review{grid-column:2;position:static}}@media(max-width:690px){.shell{display:block;padding-top:14px}aside{position:static;margin-bottom:13px}nav{display:flex;overflow:auto}nav button{flex:0 0 auto}nav button:nth-child(n+4){max-width:180px}aside .progress{margin-bottom:5px}.row{grid-template-columns:1fr}.review{margin-top:15px}.hero{padding:18px}.panel{padding:15px}}
+@media print{body{background:white}.shell,header,dialog{display:none!important}.print-manuscript{display:block;color:black;font:12pt/1.5 "Times New Roman",serif}.print-manuscript h1{font: bold 19pt "Times New Roman",serif}.print-manuscript h2{font:bold 14pt "Times New Roman",serif;break-after:avoid}.print-manuscript p{white-space:pre-wrap}.print-manuscript figure{break-inside:avoid}.print-manuscript table{font-size:10pt}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">R</span> Research Writing Studio</div><div class="header-actions"><span id="save-status" role="status">บันทึกในเบราว์เซอร์</span><button id="project" type="button">จัดการโครงการ</button><button id="open-preview" type="button">ดูต้นฉบับ</button></div></header>
+<div class="shell">
+<aside aria-label="ขั้นตอนการเขียน"><div class="status-line"><strong>โครงงานวิจัย</strong><span id="percent" class="tag"></span></div><div class="progress"><span id="bar"></span></div><nav id="nav" aria-label="ส่วนของต้นฉบับ"></nav></aside>
+<main id="main"></main>
+<section class="review" aria-label="ตรวจต้นฉบับ"><h3>ตรวจความสอดคล้อง</h3><p class="caption">ตรวจโครงสร้าง การเชื่อมโยง RQ และความครบถ้วนของหลักฐาน</p><div id="checks"></div><p id="message" role="status"></p></section>
+</div>
+<dialog id="dialog"></dialog><input id="import" type="file" accept=".json,application/json" hidden><article id="print" class="print-manuscript"></article>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key = 'research-writing-studio-v1';
+const steps = ['Research Title','1. Introduction','2. Literature Review','3. Research Methodology','4. Results and Discussion','5. Conclusion','Abstract & Keywords'];
+const methods = [
+  ['3.1 Research Design','design','ระบุโจทย์ รูปแบบการวิจัย และลำดับการดำเนินงาน'],
+  ['3.2 Proposed Model','architecture','อธิบาย input → กระบวนการ → output, จุดใหม่ และวิธีทำซ้ำ'],
+  ['3.3 Dataset','dataset','ระบุแหล่งข้อมูล ขนาดตัวอย่าง หน่วยวิเคราะห์ การคัดกรอง และการเตรียมข้อมูล'],
+  ['3.4 Experimental Setup','setup','ระบุวิธีแบ่งข้อมูล การป้องกัน data leakage พารามิเตอร์ และขั้นตอนทดสอบ'],
+  ['3.5 Comparative Study','comparison','สรุปเหตุผลในการเลือก baseline และเงื่อนไขร่วม เช่น split, tuning budget และ protocol'],
+  ['3.6 Evaluation Metrics','evaluation','ระบุวิธีรวบรวมผล หน่วย สถิติ และเกณฑ์ตีความ']
+];
+const groups = {
+  old:['แนวทางเดิม',{name:'ชื่อแนวทางเดิม',detail:'สิ่งที่ทำได้และหลักฐานที่มี',gap:'ข้อจำกัดที่สัมพันธ์กับปัญหาวิจัย'}],
+  questions:['คำถามวิจัย',{question:'Research Question',objective:'Research Objective (คู่กับ RQ นี้)',answer:'คำตอบจากผลและการตีความ'}],
+  literature:['หัวข้อ Literature Review',{heading:'ชื่อหัวข้อ',text:'สังเคราะห์แนวทาง ผลที่สอดคล้องหรือแตกต่าง และช่องว่างที่เกี่ยวข้อง'}],
+  baselines:['Baseline',{name:'ชื่อโมเดลเปรียบเทียบ',reason:'เหตุผลที่เลือกและรายละเอียดการตั้งค่า'}],
+  metrics:['ตัวชี้วัด',{name:'ชื่อตัวชี้วัด',equation:'สมการ',definition:'นิยามตัวแปร หน่วย และวิธีคำนวณ',direction:'ทิศทางที่ดีกว่า',rq:'คำถามวิจัยที่ใช้ตัวชี้วัดนี้'}],
+  results:['ผลการทดลอง',{metric:'ตัวชี้วัด',model:'โมเดล',scenario:'ชุดข้อมูล / split / โปรโตคอล',value:'ค่าที่วัดได้',source:'หลักฐาน เช่น Table 2 / run-05.csv หรือรหัสการทดลอง',verified:'ยืนยันค่าตรงกับหลักฐานแล้ว'}]
+};
+const initial = () => ({version:1,fields:{},old:[],questions:[{id:'q1'}],literature:[],baselines:[],metrics:[],results:[],diagram:''});
+function decode(data) {
+  if (!data || data.version !== 1 || !data.fields || typeof data.fields !== 'object' || Array.isArray(data.fields)) throw Error('ไฟล์โครงการไม่ถูกต้อง');
+  const safe = initial();
+  safe.fields = Object.fromEntries(Object.entries(data.fields).filter(([,v]) => typeof v === 'string'));
+  for (const [group,[,schema]] of Object.entries(groups)) {
+    if (!Array.isArray(data[group])) throw Error('ไฟล์ขาดข้อมูล ' + group);
+    const ids = new Set();
+    safe[group] = data[group].map(item => {
+      if (!item || typeof item.id !== 'string' || !/^[a-z0-9-]+$/i.test(item.id) || ids.has(item.id)) throw Error('รหัสรายการไม่ถูกต้อง');
+      ids.add(item.id);
+      return {id:item.id,...Object.fromEntries(Object.keys(schema).map(k => [k,k==='verified' ? item[k]===true : typeof item[k]==='string' ? item[k] : '']))};
+    });
+  }
+  safe.diagram = typeof data.diagram === 'string' && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(data.diagram) && data.diagram.length < 3000000 ? data.diagram : '';
+  return safe;
+}
+let state = initial();
+try {const saved = localStorage.getItem(key); if(saved) state=decode(JSON.parse(saved));} catch { $('save-status').textContent='เปิดข้อมูลเดิมไม่ได้'; }
+let step=0;
+let showPreview=false;
+const field = name => (state.fields[name] || '').trim();
+const count = value => (value.match(/[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*/gu) || []).length;
+const kw = () => field('keywords').split(/[,;\n]+/).map(v=>v.trim()).filter(Boolean);
+const uniqueKeywords = () => new Set(kw().map(v=>v.toLowerCase())).size;
+const rqLabel = id => {const i=state.questions.findIndex(q=>q.id===id);return i<0?'': 'RQ'+(i+1);};
+const byId=(group,id)=>state[group].find(item=>item.id===id);
+function save() {
+  try {localStorage.setItem(key, JSON.stringify(state));$('save-status').textContent='บันทึกในเบราว์เซอร์แล้ว';return true;}
+  catch {$('save-status').textContent='บันทึกไม่ได้ · ดาวน์โหลดไฟล์สำรอง';return false;}
+}
+function input(name,label,help='',type='textarea') {
+  const attrs = 'id="f-'+name+'" data-field="'+name+'"';
+  return '<label for="f-'+name+'">'+label+'</label>'+(help?'<span class="hint">'+help+'</span>':'')+(type==='textarea'?'<textarea '+attrs+'>'+escape(state.fields[name])+'</textarea>':'<input '+attrs+' value="'+escape(state.fields[name])+'">');
+}
+function options(items,value) {
+  return '<option value="">เลือก…</option>'+items.map(([id,label])=>'<option value="'+escape(id)+'" '+(id===value?'selected':'')+'>'+escape(label)+'</option>').join('');
+}
+function itemControl(group,item,k,label) {
+  const attrs='id="'+group+'-'+item.id+'-'+k+'" data-group="'+group+'" data-id="'+item.id+'" data-key="'+k+'"';
+  if(k==='verified') return '<label class="check"><input type="checkbox" '+attrs+(item[k]?' checked':'')+'><span>'+label+'</span></label>';
+  const prefix='<label for="'+group+'-'+item.id+'-'+k+'">'+label+'</label>';
+  const choices= k==='rq'?state.questions.map(q=>[q.id,rqLabel(q.id)+(q.question?' · '+q.question:'')])
+    : k==='direction'?[['higher','ค่ายิ่งสูงยิ่งดี'],['lower','ค่ายิ่งต่ำยิ่งดี'],['none','ไม่มีทิศทางจัดอันดับ']]
+    : k==='metric'?state.metrics.map(m=>[m.id,m.name||'ตัวชี้วัดยังไม่มีชื่อ'])
+    : k==='model'?[['proposed',field('model')||'Proposed Model'],...state.baselines.map(b=>[b.id,b.name||'Baseline ยังไม่มีชื่อ'])]
+    : null;
+  if (choices) return prefix+'<select '+attrs+'>'+options(choices,item[k])+'</select>';
+  if(['name','heading','value','scenario','source','equation'].includes(k)) return prefix+'<input '+attrs+(k==='value'?' inputmode="decimal"':'')+' value="'+escape(item[k])+'">';
+  return prefix+'<textarea '+attrs+'>'+escape(item[k])+'</textarea>';
+}
+function collection(group) {
+  const [label,schema]=groups[group];
+  return state[group].map((item,i)=>'<div class="item"><div class="item-head"><h3>'+ (group==='questions'?'RQ'+(i+1)+' / RO'+(i+1):label+' '+(i+1))+'</h3><button data-remove="'+group+'" data-id="'+item.id+'" class="subtle">นำออก</button></div>'+Object.entries(schema).filter(([k])=>k!=='answer').map(([k,l])=>itemControl(group,item,k,l)).join('')+'</div>').join('')+'<button data-add="'+group+'">+ เพิ่ม'+label+'</button>';
+}
+const panel=(title,contents)=>'<section class="panel">'+(title?'<h2>'+title+'</h2>':'')+contents+'</section>';
+function titleSuggestions() {
+  const model=field('model'), task=field('task'), context=field('context');
+  if(!model || !task) return [];
+  const where=context?' in '+context:'';
+  return [model+' for '+task+where, 'Design and Evaluation of '+model+' for '+task+where, task+where+' Using '+model];
+}
+function displayTitles() {
+  $('title-choices').innerHTML=titleSuggestions().map((t,i)=>'<button class="title-choice" data-title="'+i+'">'+escape(t)+'</button>').join('') || '<p class="hint">กรอกชื่อโมเดลและโจทย์เพื่อสร้างตัวเลือกชื่อภาษาอังกฤษ</p>';
+}
+const resultValue = r => /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test((r.value||'').trim()) && Number.isFinite(Number(r.value));
+const modelName = id => id==='proposed' ? field('model')||'Proposed Model' : (byId('baselines',id)?.name||'').trim();
+const usableResult = r => !!(r.verified && r.source?.trim() && r.scenario?.trim() && byId('metrics',r.metric)?.name?.trim() && modelName(r.model) && resultValue(r));
+const valueText = r => r.value.trim();
+const verifiedResults = () => state.results.filter(usableResult);
+function resultTable(rows) {
+  if (!rows.length) return '<p class="hint">ยังไม่มีผลที่ยืนยันพร้อมแหล่งข้อมูล</p>';
+  return '<div class="table-wrap"><table><thead><tr>'+['Metric','Model','Dataset / protocol','Value','Evidence'].map(k=>'<th scope="col">'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+[byId('metrics',r.metric)?.name, modelName(r.model),r.scenario,r.value,r.source].map(v=>'<td>'+escape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function selectedFinding() {
+  const chosen=byId('results',field('finding'));
+  if(!chosen || !usableResult(chosen)) return '';
+  const metric=byId('metrics',chosen.metric);
+  const same=verifiedResults().filter(r=>r.metric===chosen.metric && r.scenario.trim()===chosen.scenario.trim());
+  const ids=new Set(same.map(r=>r.model));
+  const comparable = ids.size>1 && ids.size===same.length && ['higher','lower'].includes(metric.direction) && metric.equation?.trim() && metric.definition?.trim();
+  const scores=same.map(r=>Number(r.value));
+  const best = comparable && Number(chosen.value)===(metric.direction==='higher'?Math.max(...scores):Math.min(...scores));
+  const ties=same.filter(r=>Number(r.value)===Number(chosen.value));
+  const sentence=modelName(chosen.model)+' achieved '+metric.name+' of '+valueText(chosen)+' on '+chosen.scenario.trim()+'.';
+  return sentence+(best?' This was '+(ties.length===1?'the best':'joint best')+' among '+same.length+' models with verified values under these conditions.':'');
+}
+function abstractDraft() {
+  return [field('abstractProblem')||field('problem'),field('abstractModel')||field('proposal'),field('abstractHow'),selectedFinding(),field('abstractContribution')||field('contributions')].filter(Boolean).join(' ');
+}
+function abstractStep(){
+  return panel('Abstract · 200 words',input('abstractProblem','Problem','กรอกประโยคสั้นภาษาอังกฤษ หากเว้นว่างจะใช้ Problem จาก Introduction')+
+    input('abstractModel','Proposed Model','กรอกประโยคสรุปโมเดล หากเว้นว่างจะใช้ Proposed Model จาก Introduction')+
+    input('abstractHow','How','สรุปข้อมูล วิธีทดสอบ และเงื่อนไขเปรียบเทียบ')+
+    '<label for="finding">Key numerical finding</label><select id="finding" data-field="finding">'+options(verifiedResults().map(r=>[r.id,modelName(r.model)+' · '+byId('metrics',r.metric).name+' '+r.value+' · '+r.scenario]),field('finding'))+'</select><span class="hint">เลือกผลจริงที่ตอบ RQ หลัก ระบบใช้คำว่า best เมื่อค่าที่มีหลักฐานในเงื่อนไขเดียวกันรองรับ</span>'+
+    input('abstractContribution','Contribution','สรุปความหมายของผล หากเว้นว่างจะใช้ Contributions จาก Introduction')+
+    '<div class="actions"><button class="primary" data-action="abstract">ร่าง Abstract จากข้อมูล</button></div><p id="finding-preview" class="hint"></p>'+
+    input('abstract','แก้ไข Abstract','ร่างจากข้อมูลที่กรอก แล้วแก้ให้ครบ 200 คำ')+'<p class="tag" id="word-count" aria-live="polite"></p>')+
+    panel('Keywords · 5',input('keywords','Keywords','คั่นคำหรือวลีด้วยเครื่องหมายจุลภาค','text')+'<div class="actions"><button data-action="keywords">เสนอ Keywords จากโครงการ</button></div>');
+}
+function methodStep(){
+  return methods.map(([label,name,help])=>{
+    let extra='';
+    if(name==='architecture') extra='<label for="diagram">ภาพ Proposed Model</label><input id="diagram" type="file" accept="image/png,image/jpeg,image/webp"><span class="hint">PNG / JPEG / WebP ขนาดไม่เกิน 2 MB</span>'+(state.diagram?'<img class="diagram" alt="Proposed Model" src="'+state.diagram+'"><button data-action="remove-image">นำภาพออก</button>':'');
+    if(name==='comparison') extra=collection('baselines');
+    if(name==='evaluation') extra=collection('metrics');
+    return panel(label,input(name,label.replace(/^3\.\d /,''),help)+extra);
+  }).join('');
+}
+function renderContent() {
+  switch(step){
+    case 0: return panel('ข้อมูลตั้งต้น', '<div class="row"><div>'+input('task','โจทย์ / Research task','เช่น Restaurant Recommendation','text')+'</div><div>'+input('context','บริบท / Research context','เช่น Chiang Mai, Thailand','text')+'</div></div>'+input('model','ชื่อ Proposed Model','','text')+input('mechanism','กลไกใหม่ / Novel mechanism','ประเด็นสำคัญที่แยกโมเดลจากแนวทางเดิม','text'))+
+      panel('ชื่อเรื่อง', '<div id="title-choices"></div>'+input('title','ชื่อเรื่องที่เลือก','','text'));
+    case 1: return panel('Problem', input('problem','ปัญหาและความสำคัญ','อธิบายบริบท ขนาดของปัญหา และผลกระทบจากข้อมูลที่มี'))+
+      panel('Old Solutions', '<p class="hint">เลือกจำนวนแนวทางเดิมด้วยปุ่มเพิ่มและนำออก</p>'+collection('old'))+
+      panel('Our Proposed Model',input('proposal','ภาพรวมโมเดล','อธิบายว่าโมเดลแก้ข้อจำกัดของแนวทางเดิมอย่างไร'))+
+      panel('Research Questions & Objectives',collection('questions'))+panel('Contributions',input('contributions','ผลงานใหม่ของงานวิจัย','ระบุกลไก วิธีประเมิน และประโยชน์ที่หลักฐานรองรับ'));
+    case 2:return panel('Literature Review', '<p class="hint">กำหนดชื่อและจำนวนหัวข้อย่อยได้เอง</p>'+collection('literature')+input('litGap','Synthesis and Research Gap','สรุปว่างานเดิมยังตอบคำถามใด และโมเดลจะทดสอบช่องว่างนั้นอย่างไร'));
+    case 3:return methodStep();
+    case 4:return panel('Experimental Results', '<p class="hint">ใช้ค่าที่วัดจริง ใส่หน่วยในนิยามตัวชี้วัด และระบุชุดข้อมูลหรือโปรโตคอลเดียวกันสำหรับแถวที่จะเทียบกัน</p>'+collection('results')+'<div id="results-table"></div>')+
+      panel('Discussion & Answers to RQs',input('discussion','ตีความผล','เชื่อมปัญหา โมเดล ข้อมูล คู่เปรียบเทียบ และการวัดผล')+state.questions.map((q,i)=>'<div class="item"><h3>RQ'+(i+1)+'</h3><p>'+escape(q.question||'ยังไม่ได้ระบุคำถาม')+'</p>'+itemControl('questions',q,'answer',groups.questions[1].answer)+'</div>').join('')+
+      input('novelty','Novelty supported by the results','อธิบายว่าหลักฐานใดรองรับกลไกใหม่ เช่น ablation หากมี')+input('limitations','Limitations','อธิบายข้อจำกัดและขอบเขตที่ขยายผลได้'));
+    case 5:return panel('Conclusion',input('conclusion','ข้อสรุปหลัก','สรุปคำตอบต่อโจทย์และขอบเขตข้อค้นพบจากผลที่ยืนยันแล้ว')+input('future','Future Work','เสนอสิ่งที่ควรทดสอบต่อจากข้อจำกัดที่ระบุไว้'));
+    default:return abstractStep();
+  }
+}
+function evidenceStale() {
+  return field('abstract') && field('abstractBasis')!==abstractDraft();
+}
+function issues(){
+  const todo=[];
+  const need=(n,condition,label)=>{if(!condition)todo.push([n,label]);};
+  need(0,field('title')&&field('model')&&field('task'),'ระบุโจทย์ ชื่อโมเดล และชื่อเรื่อง');
+  need(0,field('mechanism'),'ระบุกลไกใหม่ของโมเดล');
+  need(1,field('problem')&&field('proposal')&&field('contributions'),'เติม Problem, Proposed Model และ Contributions');
+  need(1,state.old.some(o=>o.name?.trim())&&state.old.every(o=>o.name?.trim()&&o.detail?.trim()&&o.gap?.trim()),'ระบุแนวทางเดิมและข้อจำกัดของแต่ละแนวทาง');
+  need(1,state.questions.length,'เพิ่มคำถามวิจัย');
+  need(2,state.literature.length&&state.literature.every(l=>l.heading?.trim()&&l.text?.trim())&&field('litGap'),'เติมหัวข้อย่อยและสังเคราะห์ช่องว่างงานวิจัย');
+  methods.forEach(([label,name])=>need(3,field(name),'เติม '+label));
+  need(3,state.diagram,'เพิ่มภาพ Proposed Model');
+  need(3,state.baselines.length&&state.baselines.every(b=>b.name?.trim()&&b.reason?.trim()),'ระบุโมเดลเปรียบเทียบและเหตุผลที่เลือก');
+  need(3,state.metrics.length&&state.metrics.every(m=>m.name?.trim()&&m.equation?.trim()&&m.definition?.trim()&&m.direction&&rqLabel(m.rq)),'ระบุสมการ นิยาม ทิศทาง และ RQ ของทุกตัวชี้วัด');
+  need(4,state.results.length&&state.results.every(usableResult),'ตรวจค่าโปรโตคอล แหล่งหลักฐาน และการยืนยันทุกแถวผลทดลอง');
+  need(4,field('discussion')&&field('novelty')&&field('limitations'),'เติม Discussion, Novelty และ Limitations');
+  state.questions.forEach((q,i)=>{
+    const n=i+1;
+    const relevant=state.metrics.filter(m=>m.rq===q.id);
+    const rows=verifiedResults().filter(r=>relevant.some(m=>m.id===r.metric));
+    need(1,q.question?.trim()&&q.objective?.trim(),'จับคู่ RQ'+n+' กับ RO'+n);
+    need(3,relevant.length,'เชื่อมตัวชี้วัดกับ RQ'+n);
+    need(4,q.answer?.trim()&&rows.length,'เติมคำตอบและผลที่ยืนยันสำหรับ RQ'+n);
+  });
+  need(5,field('conclusion')&&field('future'),'เติม Conclusion และ Future Work');
+  need(6,selectedFinding(),'เลือกผลที่ยืนยันแล้วสำหรับ Abstract');
+  need(6,field('abstractHow'),'สรุปวิธีทดลองใน Abstract');
+  need(6,count(field('abstract'))===200,'ปรับ Abstract ให้ครบ 200 คำ');
+  need(6,!evidenceStale(),'ตรวจ Abstract อีกครั้งหลังข้อมูลต้นทางเปลี่ยน');
+  need(6,kw().length===5&&uniqueKeywords()===5,'ใช้ Keywords ที่ไม่ซ้ำ 5 คำหรือวลี');
+  return todo;
+}
+function refresh(){
+  const todo=issues();
+  const pct=Math.round(100*(steps.length-new Set(todo.map(t=>t[0])).size)/steps.length);
+  $('percent').textContent=pct+'%';$('bar').style.width=pct+'%';
+  $('checks').innerHTML=todo.length?'<ul>'+todo.map(([n,label])=>'<li><button data-step="'+n+'">'+escape(label)+'</button></li>').join('')+'</ul>':'<p class="tag">ครบตามรายการตรวจโครงสร้าง</p>';
+  if(step===0&&!showPreview) displayTitles();
+  if(step===4&&!showPreview) $('results-table').innerHTML=resultTable(verifiedResults());
+  if(step===6&&!showPreview){
+    $('word-count').textContent=count(field('abstract'))+' / 200 words · '+kw().length+' / 5 keywords';
+    $('finding-preview').textContent=selectedFinding();
+  }
+}
+function manuscript(){
+  const intro = [
+    field('problem'),
+    state.old.map(o=>[o.name,o.detail,o.gap].filter(Boolean).join(' — ')).filter(Boolean).join('\n'),
+    field('proposal'),
+    state.questions.map((q,i)=>[q.question?'RQ'+(i+1)+'. '+q.question:'',q.objective?'RO'+(i+1)+'. '+q.objective:''].filter(Boolean).join('\n')).filter(Boolean).join('\n'),
+    field('contributions')
+  ].filter(Boolean).join('\n\n');
+  return [
+    ['Abstract',field('abstract')],['Keywords',kw().join(', ')],
+    [steps[1],intro],[steps[2],''],
+    ...state.literature.filter(l=>l.heading?.trim() || l.text?.trim()).map((l,i)=>['2.'+(i+1)+' '+(l.heading||''),l.text]),
+    ['Synthesis and Research Gap',field('litGap')],[steps[3],''],
+    ...methods.map(([label,name])=>{
+      let body=field(name);
+      if(name==='architecture'&&field('mechanism'))body += '\n\nNovel mechanism\n'+field('mechanism');
+      if(name==='comparison')body += '\n\n'+state.baselines.filter(b=>b.name?.trim()).map(b=>b.name+' — '+(b.reason||'')).join('\n');
+      if(name==='evaluation')body += '\n\n'+state.metrics.filter(m=>m.name?.trim()).map((m,i)=>m.name+(m.equation?' ('+(i+1)+') '+m.equation:'')+'\n'+[m.definition,rqLabel(m.rq)].filter(Boolean).join(' · ')).join('\n\n');
+      return [label,body.trim()];
+    }),
+    [steps[4],field('discussion')],
+    ...state.questions.filter(q=>q.answer?.trim()).map(q=>[rqLabel(q.id),q.answer]),
+    ['Novelty',field('novelty')],['Limitations',field('limitations')],
+    [steps[5],field('conclusion')],['Future Work',field('future')]
+  ];
+}
+function outputHtml(){
+  return '<h1>'+escape(field('title')||'Untitled Research Manuscript')+'</h1>'+manuscript().map(([title,body])=>{
+    const picture=title===methods[1][0] && state.diagram ? '<figure><img class="diagram" alt="Proposed Model" src="'+state.diagram+'"><figcaption>Figure 1. Proposed Model</figcaption></figure>':'';
+    const table=title===steps[4] && verifiedResults().length ? resultTable(verifiedResults()) : '';
+    return '<h2>'+escape(title)+'</h2>'+picture+table+(body?'<p>'+escape(body)+'</p>':'');
+  }).join('');
+}
+function markdown(){
+  const rows=verifiedResults();
+  const cell=t=>String(t).replace(/[\r\n]+/g,' ').replaceAll('|','\\|');
+  const table=rows.length?'\n\n| Metric | Model | Dataset / protocol | Value | Evidence |\n| --- | --- | --- | --- | --- |\n'+rows.map(r=>'| '+[byId('metrics',r.metric).name, modelName(r.model),r.scenario,r.value,r.source].map(cell).join(' | ')+' |').join('\n'):'';
+  return '# '+(field('title')||'Untitled Research Manuscript')+'\n\n'+manuscript().map(([title,body])=>'## '+title+(title===steps[4]?table:'')+'\n\n'+(body||'')).join('\n\n');
+}
+function render(){
+  $('nav').innerHTML=steps.map((name,i)=>'<button data-step="'+i+'" '+(i===step&&!showPreview?'aria-current="step"':'')+'>'+name+'</button>').join('');
+  $('main').innerHTML='<div class="hero"><h1>'+(showPreview?'Manuscript':steps[step])+'</h1><p>'+(showPreview?'ดูต้นฉบับตามลำดับสำหรับส่งวารสาร':'กรอกข้อมูลภาษาอังกฤษตามโครงงานของคุณ')+'</p></div>'+
+    (showPreview?'<div class="actions panel"><button data-step="'+step+'">กลับไปแก้ไข</button><button data-action="md">ดาวน์โหลด Markdown</button><button class="primary" data-action="print">พิมพ์ / บันทึก PDF</button></div><article class="preview">'+outputHtml()+'</article>'
+      :renderContent()+'<div class="footer-actions">'+(step?'<button data-step="'+(step-1)+'">← ย้อนกลับ</button>':'<span></span>')+'<div class="actions"><button data-action="writing">ช่วยร่าง / ตรวจภาษา</button>'+(step<steps.length-1?'<button class="primary" data-step="'+(step+1)+'">ถัดไป →</button>':'<button class="primary" data-action="preview">ดูต้นฉบับ →</button>')+'</div></div>');
+  refresh();
+}
+function notify(message){$('message').textContent=message;}
+function navigate(next,preview=false){
+  step=next;showPreview=preview;render();
+  window.scrollTo({top:0});const h=$('main').querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});
+}
+function download(filename,data,type){
+  const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');
+  a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function openDialog(content){
+  $('dialog').innerHTML=content+'<form method="dialog"><button>ปิด</button></form>';
+  if(!$('dialog').open)$('dialog').showModal();
+}
+const prompts=[
+  'Propose five concise English titles that accurately reflect the task, method and context.',
+  'Draft an Introduction with the problem, existing solutions and their limitations, proposed model, paired research questions and objectives, and contributions.',
+  'Draft a Literature Review organized by the supplied custom headings. Synthesize the supplied material and identify the research gap.',
+  'Draft Research Methodology using exactly these six headings: '+methods.map(m=>m[0]).join(', ')+'. Explain reproducibility and baseline fairness using supplied details.',
+  'Draft Results and Discussion using only verified rows. Interpret each metric in light of its equation, dataset and comparator. Answer each RQ, assess novelty and explain limitations. Do not infer statistical significance without supplied tests.',
+  'Draft a concise Conclusion grounded in verified results and state future work corresponding to limitations.',
+  'Write a 200-word English abstract covering problem, proposed model, methods, strongest verified result and contribution. Then give five distinct keywords. Do not begin with “This study.”'
+];
+function writingPrompt() {
+  const blocks=manuscript().filter(([,body])=>body).map(([h,b])=>h+'\n'+b).join('\n\n');
+  const rows=verifiedResults().map(r=>[modelName(r.model),byId('metrics',r.metric).name,r.scenario,r.value,r.source].join(' | ')).join('\n');
+  const procedure=prompts[step]+'\nPreserve the author’s meaning and flag missing evidence in square brackets. Do not invent references, studies, measurements, or claims. Omit the bibliography.';
+  return procedure+'\n\nProject details\n'+[field('task'),field('context'),field('model'),field('title')].filter(Boolean).join(' | ')+'\n\n'+blocks+'\n\nVerified results (model | metric | protocol | value | provenance)\n'+rows+'\n\nSelected abstract finding\n'+selectedFinding();
+}
+function mechanicalEdit(s){
+  return s.replace(/[ \t]+([,;!?])/g,'$1').replace(/[ \t]{2,}/g,' ').replace(/[ \t]+$/gm,'').trim();
+}
+function action(cmd){
+  switch(cmd){
+    case 'preview':navigate(step,true);break;
+    case 'md':download('manuscript.md',markdown(),'text/markdown;charset=utf-8');break;
+    case 'print':$('print').innerHTML=outputHtml();window.print();break;
+    case 'project':openDialog('<h2>จัดการโครงการ</h2><p>ส่งออกข้อมูลต้นฉบับ ภาพ และหลักฐานอ้างอิงภายในโครงการเป็น JSON เพื่อเปิดต่อบนเครื่องอื่น</p><div class="actions"><button data-action="backup">ดาวน์โหลด JSON</button><button data-action="import">นำเข้า JSON</button></div>');break;
+    case 'backup':download('research-project.json',JSON.stringify(state,null,2),'application/json');break;
+    case 'import':$('import').click();break;
+    case 'writing':openDialog('<h2>ช่วยร่าง / ตรวจภาษา</h2><p>คัดลอกคำสั่งไปใช้กับเครื่องมือเขียนที่คุณเลือก หรือเลือกตรวจช่องว่างและเครื่องหมายวรรคตอนของส่วนนี้ในเว็บ</p><label for="prompt">คำสั่งสำหรับ '+steps[step]+'</label><textarea id="prompt" readonly>'+escape(writingPrompt())+'</textarea><div class="actions"><button data-action="copy">คัดลอกคำสั่ง</button><button data-action="cleanup">เกลาการเว้นวรรคในส่วนนี้</button></div>');break;
+    case 'copy':{
+      const prompt=$('prompt');prompt.select();
+      navigator.clipboard?.writeText(prompt.value).catch(()=>document.execCommand('copy'));
+      if(!navigator.clipboard)document.execCommand('copy');
+      break;
+    }
+    case 'cleanup':{
+      const edits=[...$('main').querySelectorAll('textarea')].filter(t=>mechanicalEdit(t.value)!==t.value);
+      for(const t of edits){t.value=mechanicalEdit(t.value);update(t);}
+      $('dialog').close();refresh();notify(edits.length?'ปรับการเว้นวรรค '+edits.length+' ช่องแล้ว':'ไม่พบช่องว่างที่ต้องแก้');break;
+    }
+    case 'abstract':{
+      const draft=abstractDraft();
+      if(!draft){notify('เพิ่มปัญหา โมเดล วิธีทดสอบ และผลจริงก่อนร่าง');break;}
+      if(field('abstract')&&!confirm('แทนที่ Abstract ที่แก้ไขไว้ด้วยร่างใหม่หรือไม่?'))break;
+      state.fields.abstract=draft;state.fields.abstractBasis=draft;save();render();$('f-abstract').focus();break;
+    }
+    case 'keywords':{
+      const values=[field('task'),field('model'),field('mechanism'),field('context'),...state.metrics.map(m=>m.name?.trim())].filter(Boolean);
+      const unique=new Map();
+      for(const v of values.flatMap(v=>v.split(/[;\n]+/)).map(v=>v.replaceAll(',',' ').trim()).filter(Boolean))if(!unique.has(v.toLowerCase()))unique.set(v.toLowerCase(),v);
+      if(!unique.size){notify('กรอกโจทย์ ชื่อโมเดล หรือรายละเอียดตัวชี้วัดก่อน');break;}
+      if(field('keywords')&&!confirm('แทนที่ Keywords เดิมหรือไม่?'))break;
+      state.fields.keywords=[...unique.values()].slice(0,5).join(', ');save();render();$('f-keywords').focus();break;
+    }
+    case 'remove-image':state.diagram='';save();render();break;
+  }
+}
+function update(target){
+  const {field:name,group,id,key:k}=target.dataset;
+  if(name){
+    state.fields[name]=target.value;
+    if(name==='abstract')state.fields.abstractBasis=abstractDraft();
+    if(name==='dataset'||name==='setup'||name==='comparison'||name==='architecture'){
+      state.results.forEach(r=>r.verified=false);
+    }
+  } else if(group){
+    const item=byId(group,id);
+    const previous=item[k];
+    item[k]=target.type==='checkbox'?target.checked:target.value;
+    if(previous!==item[k] && group==='metrics' && ['equation','definition'].includes(k)){
+      state.results.filter(r=>r.metric===id).forEach(r=>r.verified=false);
+    }
+    if(group==='results'&&k!=='verified'&&item.verified){
+      item.verified=false;
+      $(group+'-'+id+'-verified').checked=false;
+    }
+  }else return;
+  save();refresh();
+}
+document.addEventListener('input',e=>update(e.target));
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn)return;
+  const d=btn.dataset;
+  if(d.step!==undefined){navigate(Number(d.step));return;}
+  if(d.action){action(d.action);return;}
+  if(d.title!==undefined){state.fields.title=titleSuggestions()[Number(d.title)];$('f-title').value=state.fields.title;save();refresh();return;}
+  if(d.add){
+    const id='item-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+    state[d.add].push({id});save();render();
+    document.querySelector('[data-group="'+d.add+'"][data-id="'+id+'"]')?.focus();return;
+  }
+  if(d.remove){
+    const item=byId(d.remove,d.id);
+    if(Object.entries(item).some(([k,v])=>k!=='id'&&v)&&!confirm('นำรายการนี้และข้อมูลในรายการออกหรือไม่?'))return;
+    state[d.remove]=state[d.remove].filter(entry=>entry.id!==d.id);
+    if(d.remove==='questions')state.metrics.filter(m=>m.rq===d.id).forEach(m=>m.rq='');
+    if(d.remove==='baselines'||d.remove==='metrics') {
+      const k=d.remove==='metrics'?'metric':'model';
+      state.results.filter(r=>r[k]===d.id).forEach(r=>{r[k]='';r.verified=false;});
+    }
+    save();render();
+  }
+});
+$('project').addEventListener('click',()=>action('project'));
+$('open-preview').addEventListener('click',()=>action('preview'));
+$('import').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    if(file.size>5000000)throw Error('ไฟล์ JSON ใหญ่เกิน 5 MB');
+    const incoming=decode(JSON.parse(await file.text()));
+    if((Object.values(state.fields).some(Boolean)||state.diagram||Object.keys(groups).some(g=>state[g].some(item=>Object.entries(item).some(([k,v])=>k!=='id'&&v))))&&!confirm('แทนที่โครงการปัจจุบันด้วยไฟล์ที่นำเข้าหรือไม่?'))return;
+    state=incoming;save();$('dialog').close();navigate(0);notify('เปิดโครงการจากไฟล์แล้ว');
+  }catch(error){$('dialog').close();notify(error.message);}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id!=='diagram')return;
+  const image=e.target.files[0];if(!image)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(image.type)||image.size>2100000){notify('เลือกภาพ PNG, JPEG หรือ WebP ขนาดไม่เกิน 2 MB');e.target.value='';return;}
+  const project=state;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const check=new Image();
+    check.onload=()=>{if(project!==state)return;state.diagram=reader.result;save();render();};
+    check.onerror=()=>notify('เปิดภาพไม่ได้ ลองเลือกไฟล์ภาพใหม่');
+    check.src=reader.result;
+  };
+  reader.onerror=()=>notify('อ่านไฟล์ภาพไม่ได้');
+  reader.readAsDataURL(image);
+});
+render();
+</script>
+</body>
+</html>
