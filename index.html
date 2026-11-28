@@ -12,7 +12,7 @@ nav{display:grid;gap:4px}nav button{text-align:left;background:none;border:0;pad
 .panel,.item{background:white;border:1px solid var(--line);border-radius:14px;padding:19px;margin:0 0 13px}.panel .item{background:#fbfcfa;padding:14px}.section-head{margin-bottom:16px}.section-head p{color:var(--muted)}label{display:block;font-size:14px;font-weight:650;margin:11px 0 5px}.hint{display:block;margin:0 0 5px;font-weight:400}input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #cbd8cf;border-radius:8px;background:white;padding:9px 10px}textarea{min-height:91px;resize:vertical;display:block}button{border:1px solid #cbd8cf;border-radius:8px;padding:8px 11px;background:white;font-weight:600;line-height:1.35}button:hover{filter:brightness(.96)}.primary{background:var(--green);color:white;border-color:var(--green)}.subtle{color:var(--muted)}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.item-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.item-head h3{margin:0}.review ul{padding-left:19px;margin:8px 0}.review li{margin:8px 0;font-size:13px}.review li button{display:inline;text-align:left;padding:0;border:0;font-weight:400;color:#754727}.tag{font-size:12px;font-weight:650;background:#e8f1e9;color:#245540;padding:4px 8px;border-radius:20px;white-space:nowrap}.status-line{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}.preview{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--line);border-radius:14px;padding:22px;font:17px/1.65 Georgia,serif}.diagram{max-width:100%;max-height:420px;display:block;margin:12px auto}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px;vertical-align:top;overflow-wrap:anywhere}.footer-actions{display:flex;justify-content:space-between;gap:10px;margin-top:15px}dialog{width:min(90vw,680px);border:1px solid var(--line);border-radius:13px;padding:22px;color:var(--ink)}dialog::backdrop{background:#172d26aa}dialog textarea{min-height:230px}.notice{background:#f7efdd;padding:10px 12px;border-radius:8px;color:#62451e;margin:10px 0}#message{margin:0;font-size:13px}.check{display:flex;gap:8px;align-items:start}.check input{margin-top:6px}.title-choice{text-align:left;width:100%;margin-bottom:5px}details{margin-top:12px}summary{cursor:pointer;font-weight:650}.print-manuscript{display:none}
 @media(max-width:1120px){.shell{grid-template-columns:185px minmax(0,1fr)}.review{grid-column:2;position:static}}@media(max-width:690px){.shell{display:block;padding-top:14px}aside{position:static;margin-bottom:13px}nav{display:flex;overflow:auto}nav button{flex:0 0 auto}nav button:nth-child(n+4){max-width:180px}aside .progress{margin-bottom:5px}.row{grid-template-columns:1fr}.review{margin-top:15px}.hero{padding:18px}.panel{padding:15px}}
 @media print{body{background:white}.shell,header,dialog{display:none!important}.print-manuscript{display:block;color:black;font:12pt/1.5 "Times New Roman",serif}.print-manuscript h1{font: bold 19pt "Times New Roman",serif}.print-manuscript h2{font:bold 14pt "Times New Roman",serif;break-after:avoid}.print-manuscript p{white-space:pre-wrap}.print-manuscript figure{break-inside:avoid}.print-manuscript table{font-size:10pt}}
-</style>
+.draft-trigger{margin:2px 0 5px;color:var(--green)}.manual-editor{margin:2px 0 10px}.manual-editor summary{font-size:13px;color:var(--muted)}#dialog{max-height:90vh;overflow:auto}#dialog form{margin-top:10px}</style>
 </head>
 <body>
 <header><div class="brand"><span class="mark" aria-hidden="true">R</span> Research Writing Studio</div><div class="header-actions"><span id="save-status" role="status">บันทึกในเบราว์เซอร์</span><button id="project" type="button">จัดการโครงการ</button><button id="open-preview" type="button">ดูต้นฉบับ</button></div></header>
@@ -258,8 +258,9 @@ function markdown(){
 function render(){
   $('nav').innerHTML=steps.map((name,i)=>'<button data-step="'+i+'" '+(i===step&&!showPreview?'aria-current="step"':'')+'>'+name+'</button>').join('');
   $('main').innerHTML='<div class="hero"><h1>'+(showPreview?'Manuscript':steps[step])+'</h1><p>'+(showPreview?'ดูต้นฉบับตามลำดับสำหรับส่งวารสาร':'กรอกข้อมูลภาษาอังกฤษตามโครงงานของคุณ')+'</p></div>'+
-    (showPreview?'<div class="actions panel"><button data-step="'+step+'">กลับไปแก้ไข</button><button data-action="md">ดาวน์โหลด Markdown</button><button class="primary" data-action="print">พิมพ์ / บันทึก PDF</button></div><article class="preview">'+outputHtml()+'</article>'
-      :renderContent()+'<div class="footer-actions">'+(step?'<button data-step="'+(step-1)+'">← ย้อนกลับ</button>':'<span></span>')+'<div class="actions"><button data-action="writing">ช่วยร่าง / ตรวจภาษา</button>'+(step<steps.length-1?'<button class="primary" data-step="'+(step+1)+'">ถัดไป →</button>':'<button class="primary" data-action="preview">ดูต้นฉบับ →</button>')+'</div></div>');
+    (showPreview?'<div class="actions panel"><button data-step="'+step+'">กลับไปแก้ไข</button><button class="primary" data-action="docx">ดาวน์โหลดทั้งฉบับ (.docx)</button><button data-action="md">ดาวน์โหลด Markdown</button><button class="primary" data-action="print">พิมพ์ / บันทึก PDF</button></div><article class="preview">'+outputHtml()+'</article>'
+      :renderContent()+'<div class="footer-actions">'+(step?'<button data-step="'+(step-1)+'">← ย้อนกลับ</button>':'<span></span>')+'<div class="actions"><button data-action="docx-section">ดาวน์โหลดส่วนนี้ (.docx)</button><button data-action="writing">ช่วยร่าง / ตรวจภาษา</button>'+(step<steps.length-1?'<button class="primary" data-step="'+(step+1)+'">ถัดไป →</button>':'<button class="primary" data-action="preview">ดูต้นฉบับ →</button>')+'</div></div>');
+  if(!showPreview)addDraftButtons();
   refresh();
 }
 function notify(message){$('message').textContent=message;}
@@ -296,6 +297,7 @@ function mechanicalEdit(s){
 function action(cmd){
   switch(cmd){
     case 'preview':navigate(step,true);break;
+    case 'docx':case 'docx-section':exportWord(cmd==='docx'?null:step).catch(e=>notify(e.message));break;
     case 'md':download('manuscript.md',markdown(),'text/markdown;charset=utf-8');break;
     case 'print':$('print').innerHTML=outputHtml();window.print();break;
     case 'project':openDialog('<h2>จัดการโครงการ</h2><p>ส่งออกข้อมูลต้นฉบับ ภาพ และหลักฐานอ้างอิงภายในโครงการเป็น JSON เพื่อเปิดต่อบนเครื่องอื่น</p><div class="actions"><button data-action="backup">ดาวน์โหลด JSON</button><button data-action="import">นำเข้า JSON</button></div>');break;
@@ -403,6 +405,174 @@ document.addEventListener('change',e=>{
   reader.onerror=()=>notify('อ่านไฟล์ภาพไม่ได้');
   reader.readAsDataURL(image);
 });
+const draftLabels = {
+  problem:['The research addresses','A central challenge is'],
+  proposal:['The proposed approach uses','To address this challenge, the proposed model uses'],
+  contributions:['The work contributes','The main contribution is'],
+  litGap:['The literature leaves open','A remaining research gap concerns'],
+  design:['The study examines','The research design focuses on'],
+  architecture:['The proposed model incorporates','The model operates through'],
+  dataset:['The evaluation uses','The data for the evaluation come from'],
+  setup:['The experimental protocol uses','The experiment is conducted using'],
+  comparison:['The comparative study evaluates','The comparison includes'],
+  evaluation:['The evaluation considers','Performance is assessed using'],
+  discussion:['The analysis examines','The discussion focuses on'],
+  novelty:['The proposed mechanism introduces','The methodological contribution is'],
+  limitations:['The scope of the findings is limited by','A limitation concerns'],
+  conclusion:['The study concludes that','The findings support the conclusion that'],
+  future:['Future work should examine','A next step is to assess'],
+  abstractProblem:['The research addresses','A central challenge is'],
+  abstractModel:['The proposed model uses','The approach applies'],
+  abstractHow:['The evaluation uses','The method is evaluated using'],
+  abstractContribution:['The work contributes','The contribution is'],
+  detail:['This approach uses','This approach is based on'],
+  gap:['A limitation concerns','The main constraint is'],
+  objective:['To examine','To assess'],
+  reason:['This baseline represents','This comparator captures'],
+  definition:['The metric quantifies','This metric measures'],
+  answer:['The verified evidence indicates that','The results address this question by showing that']
+};
+const draftSessions = new WeakMap();
+function draftCopy(notes, instructions, kind, revision, current) {
+  const supplied=notes.trim() || current.trim();
+  if(!supplied)return '';
+  const lines=supplied.split(/\n+/).map(line=>line.trim().replace(/^[-•]\s+/,'')).filter(Boolean);
+  const short=/\b(short|brief|concise)\b|สั้น|กระชับ/i.test(instructions);
+  const bullets=/\b(bullet|bullets|list)\b|รายการ|หัวข้อย่อย/i.test(instructions);
+  const exact=/verbatim|คงข้อความ|ใช้ข้อความเดิม/i.test(instructions);
+  const parts=(short?[lines[0]]:lines).map(line=>line.replace(/[ \t]+/g,' '));
+  if(exact)return parts.join('\n');
+  if(bullets)return parts.map(line=>'• '+line).join('\n');
+  if(kind==='question'){
+    return parts.map(line=>line.endsWith('?')?line:'What does the evidence show about '+line.replace(/[.!]$/,'')+'?').join(' ');
+  }
+  const starts=draftLabels[kind];
+  return parts.map(line=>{
+    const fragment=!/[.!?]$/.test(line)&&!/^[A-Z].*\b(is|are|was|were|uses|used|shows|proposes|examines)\b/.test(line);
+    if(starts&&fragment)return starts[revision%starts.length]+' '+line+'.';
+    return /[.!?]$/.test(line)?line:line+'.';
+  }).join(' ');
+}
+function addDraftButtons(){
+  for(const target of $('main').querySelectorAll('textarea[data-field],textarea[data-group]')){
+    const label=target.labels?.[0]?.textContent || 'Research text';
+    const trigger=document.createElement('button');
+    trigger.type='button';trigger.className='draft-trigger';
+    trigger.textContent=target.value.trim()?'ดู / ทำร่างใหม่':'สร้างร่าง';
+    trigger.setAttribute('aria-label','สร้างร่าง '+label);
+    const editor=document.createElement('details');
+    editor.className='manual-editor';
+    const toggle=document.createElement('summary');toggle.textContent='ดู / แก้ไขข้อความที่ใช้';
+    target.before(trigger,editor);editor.append(toggle,target);
+    trigger.addEventListener('click',()=>showDraft(target,label,editor,trigger));
+  }
+}
+function showDraft(target,label,editor,trigger){
+  const kind=target.dataset.field||target.dataset.key;
+  const session=draftSessions.get(target)||{notes:target.value,instructions:'',revision:0};
+  draftSessions.set(target,session);
+  openDialog('<h2>'+escape(label)+'</h2>'+
+    '<label for="draft-notes">ข้อมูลหรือประโยคที่ต้องการใช้ในร่าง</label><textarea id="draft-notes" style="min-height:90px">'+escape(session.notes)+'</textarea>'+
+    '<label for="draft-instructions">อธิบายผลลัพธ์ที่ต้องการ</label><textarea id="draft-instructions" style="min-height:65px" placeholder="เช่น กระชับ, เป็นรายการ, คงข้อความเดิม หรืออธิบายประเด็นที่อยากเน้น">'+escape(session.instructions)+'</textarea>'+
+    '<p class="hint">ร่างในเว็บใช้ข้อมูลที่กรอกและคำสั่งรูปแบบพื้นฐาน สำหรับคำสั่งเฉพาะ สามารถคัดลอกคำสั่งไปใช้กับเครื่องมือเขียนที่คุณเลือก แล้ววางผลกลับมาแก้ไขได้</p>'+
+    '<div class="actions"><button id="draft-generate">สร้างร่าง</button><button id="draft-redo">ทำใหม่</button><button id="draft-prompt">คัดลอกคำสั่งเฉพาะ</button></div>'+
+    '<label for="draft-result">ผลลัพธ์ · แก้ไขได้</label><textarea id="draft-result" style="min-height:110px">'+escape(target.value)+'</textarea>'+
+    '<p id="draft-status" class="hint" role="status"></p><div class="actions"><button id="draft-apply" class="primary">ใช้ผลลัพธ์</button></div>');
+  $('dialog').querySelector('form button').textContent='ยกเลิก';
+  function readDraft(){
+    session.notes=$('draft-notes').value;session.instructions=$('draft-instructions').value;
+  }
+  function generate(redo){
+    readDraft();
+    if(redo)session.revision++;
+    const value = kind==='abstract' && !session.notes.trim() ? abstractDraft() : draftCopy(session.notes, session.instructions, kind, session.revision, target.value);
+    if(!value){$('draft-status').textContent='ใส่ข้อมูลหรือประโยคที่จะใช้เป็นหลักฐานก่อนสร้างร่าง';return;}
+    $('draft-result').value=value;
+    $('draft-status').textContent='ร่างพร้อมตรวจ · '+count(value)+' คำ';
+  }
+  $('draft-generate').onclick=()=>generate(false);
+  $('draft-redo').onclick=()=>generate(true);
+  $('draft-prompt').onclick=async()=>{
+    readDraft();
+    const prompt='Draft or revise only the manuscript subsection “'+label+'” in English. Preserve meaning and use only the evidence supplied below. Do not invent data, results, citations, or a References section. Flag missing evidence.\n\nRequested outcome\n'+session.instructions+'\n\nAuthor notes\n'+session.notes+'\n\nProject context\n'+writingPrompt();
+    try{await navigator.clipboard.writeText(prompt);$('draft-status').textContent='คัดลอกคำสั่งแล้ว';}
+    catch{$('draft-result').value=prompt;$('draft-result').select();$('draft-status').textContent='คัดลอกข้อความที่เลือก แล้ววางผลที่ได้กลับมา';}
+  };
+  $('draft-apply').onclick=()=>{
+    if(!$('draft-result').value.trim()){$('draft-status').textContent='สร้างหรือวางผลลัพธ์ก่อน';return;}
+    target.value=$('draft-result').value;update(target);editor.open=true;
+    trigger.textContent='ดู / ทำร่างใหม่';$('dialog').close();target.focus();
+  };
+}
+
+const xml = value => escape(String(value ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,''));
+const wordNs='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+function wordParagraph(value,style=''){
+  return String(value??'').split(/\r?\n/).map(line=>'<w:p>'+(style?'<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>':'')+'<w:r><w:t xml:space="preserve">'+xml(line)+'</w:t></w:r></w:p>').join('');
+}
+function wordTable(rows){
+  if(!rows.length)return '';
+  const data=[['Metric','Model','Dataset / protocol','Value','Evidence'],...rows.map(r=>[byId('metrics',r.metric).name,modelName(r.model),r.scenario,r.value,r.source])];
+  const props='<w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(side=>'<w:'+side+' w:val="single" w:sz="4" w:color="CBD8CF"/>').join('')+'</w:tblBorders></w:tblPr>';
+  return '<w:tbl>'+props+'<w:tblGrid>'+[1800,1950,2200,850,2200].map(n=>'<w:gridCol w:w="'+n+'"/>').join('')+'</w:tblGrid>'+data.map((row,i)=>'<w:tr>'+(i===0?'<w:trPr><w:tblHeader/></w:trPr>':'')+row.map(cell=>'<w:tc>'+wordParagraph(cell,i===0?'TableHeader':'')+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>';
+}
+function zipStore(files){
+  const encoder=new TextEncoder();
+  const local=[],central=[];let offset=0,centralSize=0;
+  for(const [filename,content] of files){
+    const name=encoder.encode(filename), bytes=typeof content==='string'?encoder.encode(content):content;
+    let crc=0xffffffff;
+    for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+    crc=(crc^0xffffffff)>>>0;
+    const a=new DataView(new ArrayBuffer(30)), b=new DataView(new ArrayBuffer(46));
+    a.setUint32(0,0x04034b50,true);a.setUint16(4,20,true);a.setUint16(12,33,true);a.setUint32(14,crc,true);
+    a.setUint32(18,bytes.length,true);a.setUint32(22,bytes.length,true);a.setUint16(26,name.length,true);
+    b.setUint32(0,0x02014b50,true);b.setUint16(4,20,true);b.setUint16(6,20,true);b.setUint16(14,33,true);b.setUint32(16,crc,true);
+    b.setUint32(20,bytes.length,true);b.setUint32(24,bytes.length,true);b.setUint16(28,name.length,true);b.setUint32(42,offset,true);
+    local.push(a.buffer,name,bytes);central.push(b.buffer,name);offset+=30+name.length+bytes.length;centralSize+=46+name.length;
+  }
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
+  return [...local,...central,end.buffer];
+}
+async function wordImage(){
+  if(!state.diagram)return null;
+  const img=new Image();img.src=state.diagram;await img.decode();
+  const scale=Math.min(1,1100/img.naturalWidth,1000/img.naturalHeight);
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!blob)throw Error('เปิดภาพโมเดลสำหรับ Word ไม่ได้');
+  const ratio=Math.min(1,575/canvas.width,420/canvas.height);
+  const x=Math.round(canvas.width*ratio*9525),y=Math.round(canvas.height*ratio*9525);
+  const drawing='<w:p><w:r><w:drawing><wp:inline><wp:extent cx="'+x+'" cy="'+y+'"/><wp:docPr id="1" name="Proposed Model"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="model.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+x+'" cy="'+y+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  return {drawing,bytes:new Uint8Array(await blob.arrayBuffer())};
+}
+async function exportWord(section){
+  const rows=manuscript();
+  const boundaries=[-1,2,3,rows.findIndex(r=>r[0]===steps[3]),rows.findIndex(r=>r[0]===steps[4]),rows.findIndex(r=>r[0]===steps[5]),0];
+  const selected=section===null?rows:section===0?[]:section===6?rows.slice(0,2):rows.slice(boundaries[section],section===5?rows.length:boundaries[section+1]);
+  const picture=selected.some(([name])=>name===methods[1][0])?await wordImage():null;
+  const doc=wordParagraph(field('title')||'Untitled Research Manuscript','Title')+selected.map(([name,body])=>wordParagraph(name,steps.includes(name)||name==='Abstract'||name==='Keywords'?'Heading1':'Heading2')+
+    (picture&&name===methods[1][0]?picture.drawing+wordParagraph('Figure 1. Proposed Model'):'')+
+    (name===steps[4]?wordTable(verifiedResults()):'')+(body?wordParagraph(body):'')).join('');
+  const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const pkg='http://schemas.openxmlformats.org/package/2006/relationships';
+  const namespaces=' xmlns:w="'+wordNs+'" xmlns:r="'+rel+'" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+  const styles=[['Normal',24,false],['Title',36,true],['Heading1',30,true],['Heading2',26,true],['TableHeader',24,true]].map(([id,size,bold])=>'<w:style w:type="paragraph" w:styleId="'+id+'"'+(id==='Normal'?' w:default="1"':'')+'><w:name w:val="'+id+'"/><w:pPr><w:spacing w:after="120"/>'+(id.startsWith('Heading')?'<w:keepNext/>':'')+'</w:pPr><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="'+size+'"/>'+(bold?'<w:b/>':'')+'</w:rPr></w:style>').join('');
+  const files=[
+    ['[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    ['_rels/.rels','<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/_rels/document.xml.rels','<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/styles" Target="styles.xml"/>'+(picture?'<Relationship Id="rId2" Type="'+rel+'/image" Target="media/model.png"/>':'')+'</Relationships>'],
+    ['word/styles.xml','<w:styles xmlns:w="'+wordNs+'">'+styles+'</w:styles>'],
+    ['word/document.xml','<w:document'+namespaces+'><w:body>'+doc+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>']
+  ];
+  if(picture)files.push(['word/media/model.png',picture.bytes]);
+  const filename=section===null?'research-manuscript.docx':['research-title','introduction','literature-review','research-methodology','results-and-discussion','conclusion','abstract-and-keywords'][section]+'.docx';
+  const url=URL.createObjectURL(new Blob(zipStore(files),{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 render();
 </script>
 </body>
