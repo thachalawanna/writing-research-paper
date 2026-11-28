@@ -75,9 +75,9 @@ function save() {
   try {localStorage.setItem(key, JSON.stringify(state));$('save-status').textContent='บันทึกในเบราว์เซอร์แล้ว';return true;}
   catch {$('save-status').textContent='บันทึกไม่ได้ · ดาวน์โหลดไฟล์สำรอง';return false;}
 }
-function input(name,label,help='',type='textarea') {
+function input(name,label,help='',type='textarea',value=state.fields[name]) {
   const attrs = 'id="f-'+name+'" data-field="'+name+'"';
-  return '<label for="f-'+name+'">'+label+'</label>'+(help?'<span class="hint">'+help+'</span>':'')+(type==='textarea'?'<textarea '+attrs+'>'+escape(state.fields[name])+'</textarea>':'<input '+attrs+' value="'+escape(state.fields[name])+'">');
+  return '<label for="f-'+name+'">'+label+'</label>'+(help?'<span class="hint">'+help+'</span>':'')+(type==='textarea'?'<textarea '+attrs+'>'+escape(value)+'</textarea>':'<input '+attrs+' value="'+escape(value)+'">');
 }
 function options(items,value) {
   return '<option value="">เลือก…</option>'+items.map(([id,label])=>'<option value="'+escape(id)+'" '+(id===value?'selected':'')+'>'+escape(label)+'</option>').join('');
@@ -158,9 +158,9 @@ function renderContent() {
     case 0: return panel('เริ่มจากชื่อเรื่อง',input('title','Research Title','ใส่ชื่อเรื่องภาษาอังกฤษ แล้วเลือก Introduction หรือส่วนอื่นได้ทันที','text'))+panel('ข้อมูลตั้งต้น', '<div class="row"><div>'+input('task','โจทย์ / Research task','เช่น Restaurant Recommendation','text')+'</div><div>'+input('context','บริบท / Research context','เช่น Chiang Mai, Thailand','text')+'</div></div>'+input('model','ชื่อ Proposed Model','','text')+input('mechanism','กลไกใหม่ / Novel mechanism','ประเด็นสำคัญที่แยกโมเดลจากแนวทางเดิม','text'))+
       panel('ตัวเลือกชื่อเรื่อง', '<div id="title-choices"></div>');
     case 1: return panel('Problem', input('problem','ปัญหาและความสำคัญ','อธิบายบริบท ขนาดของปัญหา และผลกระทบจากข้อมูลที่มี'))+
-      panel('Old Solutions', '<p class="hint">เลือกจำนวนแนวทางเดิมด้วยปุ่มเพิ่มและนำออก</p>'+collection('old'))+
+      panel('Old Solutions',input('oldNarrative','แนวทางเดิมและข้อจำกัด','', 'textarea',oldNarrative()))+
       panel('Our Proposed Model',input('proposal','ภาพรวมโมเดล','อธิบายว่าโมเดลแก้ข้อจำกัดของแนวทางเดิมอย่างไร'))+
-      panel('Research Questions & Objectives',collection('questions'))+panel('Contributions',input('contributions','ผลงานใหม่ของงานวิจัย','ระบุกลไก วิธีประเมิน และประโยชน์ที่หลักฐานรองรับ'));
+      panel('Research Questions & Objectives',input('rqNarrative','คำถามและวัตถุประสงค์วิจัย','ใช้ RQ1. และ RO1. คนละบรรทัด แล้วเรียงคู่ถัดไปตามลำดับ', 'textarea',rqNarrative()))+panel('Contributions',input('contributions','ผลงานใหม่ของงานวิจัย','ระบุกลไก วิธีประเมิน และประโยชน์ที่หลักฐานรองรับ'));
     case 2:return panel('Literature Review', '<p class="hint">กำหนดชื่อและจำนวนหัวข้อย่อยได้เอง</p>'+collection('literature')+input('litGap','Synthesis and Research Gap','สรุปว่างานเดิมยังตอบคำถามใด และโมเดลจะทดสอบช่องว่างนั้นอย่างไร'));
     case 3:return methodStep();
     case 4:return panel('Experimental Results', '<p class="hint">ใช้ค่าที่วัดจริง ใส่หน่วยในนิยามตัวชี้วัด และระบุชุดข้อมูลหรือโปรโตคอลเดียวกันสำหรับแถวที่จะเทียบกัน</p>'+collection('results')+'<div id="results-table"></div>')+
@@ -179,7 +179,7 @@ function issues(){
   need(0,field('title')&&field('model')&&field('task'),'ระบุโจทย์ ชื่อโมเดล และชื่อเรื่อง');
   need(0,field('mechanism'),'ระบุกลไกใหม่ของโมเดล');
   need(1,field('problem')&&field('proposal')&&field('contributions'),'เติม Problem, Proposed Model และ Contributions');
-  need(1,state.old.some(o=>o.name?.trim())&&state.old.every(o=>o.name?.trim()&&o.detail?.trim()&&o.gap?.trim()),'ระบุแนวทางเดิมและข้อจำกัดของแต่ละแนวทาง');
+  need(1,oldNarrative(),'ระบุแนวทางเดิมและข้อจำกัดของแต่ละแนวทาง');
   need(1,state.questions.length,'เพิ่มคำถามวิจัย');
   need(2,state.literature.length&&state.literature.every(l=>l.heading?.trim()&&l.text?.trim())&&field('litGap'),'เติมหัวข้อย่อยและสังเคราะห์ช่องว่างงานวิจัย');
   methods.forEach(([label,name])=>need(3,field(name),'เติม '+label));
@@ -217,12 +217,35 @@ function refresh(){
     $('finding-preview').textContent=selectedFinding();
   }
 }
+function oldNarrative(){
+  return field('oldNarrative')||state.old.map(o=>[o.name?.trim()?o.name.trim()+'.':'',o.detail,o.gap].filter(Boolean).join(' ')).filter(Boolean).join('\n\n');
+}
+function rqNarrative(){
+  return state.questions.map((q,i)=>[q.question?'RQ'+(i+1)+'. '+q.question:'',q.objective?'RO'+(i+1)+'. '+q.objective:''].filter(Boolean).join('\n')).filter(Boolean).join('\n\n');
+}
+function updateQuestionPairs(value){
+  const lines=value.trim().split(/\n+/).map(line=>line.trim()).filter(Boolean);
+  if(!lines.length||lines.length%2)return false;
+  const next=[];
+  for(let i=0;i<lines.length;i+=2){
+    const number=i/2+1;
+    const question=lines[i].match(/^RQ(\d+)[.:]\s*(.+)$/i);
+    const objective=lines[i+1].match(/^RO(\d+)[.:]\s*(.+)$/i);
+    if(Number(question?.[1])!==number||Number(objective?.[1])!==number)return false;
+    const previous=state.questions[number-1];
+    const keepAnswer=previous?.question===question[2]&&previous?.objective===objective[2];
+    next.push({id:previous?.id||'rq-'+crypto.randomUUID(),question:question[2],objective:objective[2],answer:keepAnswer?previous.answer||'':''});
+  }
+  state.questions=next;
+  state.metrics.filter(m=>m.rq&&!rqLabel(m.rq)).forEach(m=>m.rq='');
+  return true;
+}
 function manuscript(){
   const intro = [
     field('problem'),
-    state.old.map(o=>[o.name,o.detail,o.gap].filter(Boolean).join(' — ')).filter(Boolean).join('\n'),
+    oldNarrative(),
     field('proposal'),
-    state.questions.map((q,i)=>[q.question?'RQ'+(i+1)+'. '+q.question:'',q.objective?'RO'+(i+1)+'. '+q.objective:''].filter(Boolean).join('\n')).filter(Boolean).join('\n'),
+    rqNarrative(),
     field('contributions')
   ].filter(Boolean).join('\n\n');
   return [
@@ -337,7 +360,9 @@ function action(cmd){
 function update(target){
   const {field:name,group,id,key:k}=target.dataset;
   if(name){
-    state.fields[name]=target.value;
+    if(name==='rqNarrative'){
+      if(!updateQuestionPairs(target.value))return false;
+    }else state.fields[name]=target.value;
     if(name==='abstract')state.fields.abstractBasis=abstractDraft();
     if(name==='dataset'||name==='setup'||name==='comparison'||name==='architecture'){
       state.results.forEach(r=>r.verified=false);
@@ -354,7 +379,7 @@ function update(target){
       $(group+'-'+id+'-verified').checked=false;
     }
   }else return;
-  save();refresh();
+  save();refresh();return true;
 }
 document.addEventListener('input',e=>update(e.target));
 document.addEventListener('click',e=>{
@@ -467,6 +492,15 @@ function fitDraftWords(source, goal){
   }
   return kept.length?[...kept,...required.map(sentence=>sentence.trim())].join(' '):source;
 }
+function fitQuestionWords(source,goal){
+  if(!goal||count(source)<=goal)return source;
+  const lines=source.split('\n');
+  const budget=Math.max(1,Math.floor(goal/lines.filter(line=>line.trim()).length));
+  return lines.map(line=>{
+    const parts=line.match(/^(R[QO]\d+[.:]\s+)(.+)$/i);
+    return parts?parts[1]+fitDraftWords(parts[2],Math.max(1,budget-1)):line;
+  }).join('\n');
+}
 function addDraftButtons(){
   for(const target of $('main').querySelectorAll('textarea[data-field],textarea[data-group]')){
     const label=target.labels?.[0]?.textContent || 'Research text';
@@ -495,7 +529,8 @@ function addDraftButtons(){
     goal.addEventListener('input',()=>report(''));
     accept.onclick=()=>{
       if(!target.value.trim()){report('ยังไม่มีร่างให้ยอมรับ');return;}
-      accepted=target.value;source=accepted;update(target);report('บันทึกแล้ว');
+      if(update(target)===false){report('กรอก RQ และ RO ให้ครบเป็นคู่ เช่น RQ1. และ RO1.');return;}
+      accepted=target.value;source=accepted;revision=0;report('บันทึกแล้ว');
     };
     cancel.onclick=()=>{target.value=accepted;source=accepted;revision=0;report('กลับไปใช้ข้อความเดิมแล้ว');};
     redo.onclick=()=>{
@@ -508,7 +543,7 @@ function addDraftButtons(){
         .replace(/^The study proposes /,'The proposed study will assess ')
         .replace(/^The evaluation will use /,'The evaluation will draw on ');
       const draft=revision%2?modified:original;
-      target.value=fitDraftWords(draft,Number(goal.value));
+      target.value=kind==='rqNarrative'?fitQuestionWords(draft,Number(goal.value)):fitDraftWords(draft,Number(goal.value));
       report(goal.value&&count(target.value)!==Number(goal.value)?'ร่างใหม่พร้อมตรวจ · จำนวนคำอาจต่างจากเป้าหมายเพื่อคงประโยคสมบูรณ์':'ร่างใหม่พร้อมตรวจ');
     };
     target.addEventListener('draftaccepted',()=>{accepted=target.value;source=accepted;revision=0;report('บันทึกแล้ว');});
@@ -548,7 +583,9 @@ function showDraft(target,label,editor,trigger){
   };
   $('draft-apply').onclick=()=>{
     if(!$('draft-result').value.trim()){$('draft-status').textContent='สร้างหรือวางผลลัพธ์ก่อน';return;}
-    target.value=$('draft-result').value;update(target);editor.open=true;
+    const previous=target.value;target.value=$('draft-result').value;
+    if(update(target)===false){target.value=previous;$('draft-status').textContent='กรอก RQ และ RO ให้ครบเป็นคู่';return;}
+    editor.open=true;
     target.dispatchEvent(new Event('draftaccepted'));$('dialog').close();target.focus();
   };
 }
