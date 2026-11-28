@@ -218,7 +218,7 @@ function refresh(){
   }
 }
 function oldNarrative(){
-  return field('oldNarrative')||state.old.map(o=>[o.name?.trim()?o.name.trim()+'.':'',o.detail,o.gap].filter(Boolean).join(' ')).filter(Boolean).join('\n\n');
+  return field('oldNarrative')||state.old.filter(o=>!['title-old-1','title-old-2'].includes(o.id)||!['Simple baseline','Established alternative'].includes(o.name)).map(o=>[o.name?.trim()?o.name.trim()+'.':'',o.detail,o.gap].filter(Boolean).join(' ')).filter(Boolean).join('\n\n');
 }
 function rqNarrative(){
   return state.questions.map((q,i)=>[q.question?'RQ'+(i+1)+'. '+q.question:'',q.objective?'RO'+(i+1)+'. '+q.objective:''].filter(Boolean).join('\n')).filter(Boolean).join('\n\n');
@@ -575,6 +575,70 @@ function reviseOldSolutions(notes,instructions,total,revision){
   while(entries.length<total)entries.push('[Identify an additional published approach and verify its relevance.]');
   return entries.map((value,index)=>(index+1)+'. '+value).join('\n\n');
 }
+function oldResearchQuery(){
+  const title=field('title');
+  const {task}=titleBasedText(1);
+  return [task,(task!==title?title:''),field('context')].filter(Boolean).join(' ').slice(0,300);
+}
+function oldResearchPrompt(quantity,instructions){
+  return [
+    'Act as a conference-paper research assistant. Browse scholarly sources and propose exactly '+quantity+' distinct, established approaches directly relevant to the study below.',
+    'Start from the actual decision task, target outcome and setting. Exclude placeholder approaches (such as “simple baseline” or “established alternative”) and generic algorithms unless the literature shows they address this specific task.',
+    'For each approach explain how it works, what published evidence supports its use, and a substantive limitation that motivates the proposed model. Distinguish an observed limitation from a hypothesis. Verify the paper title, year and DOI or publisher link.',
+    'Output two blocks. First, give one manuscript-ready English paragraph per approach, with no References section. Second, provide a separate evidence checklist with verified links for author review. If the title leaves the task ambiguous, identify the missing detail and avoid guessing.',
+    'Research title: '+field('title'),
+    field('model')?'Proposed model: '+field('model'):'',
+    field('mechanism')?'Proposed mechanism: '+field('mechanism'):'',
+    instructions?'Revision requested: '+instructions:''
+  ].filter(Boolean).join('\n\n');
+}
+function evidenceItems(items){
+  const doiPattern=/^10\.\d{4,9}\/\S+$/i;
+  const seen=new Set();
+  return items.flatMap(item=>{
+    const title=item.title?.[0],doi=item.DOI;
+    if(!title||typeof doi!=='string'||!doiPattern.test(doi)||seen.has(doi.toLowerCase()))return [];
+    seen.add(doi.toLowerCase());
+    return [{title,doi,year:item.issued?.['date-parts']?.[0]?.[0],venue:item['container-title']?.[0]}];
+  });
+}
+function openOldEvidence(quantity){
+  const query=oldResearchQuery();
+  openDialog('<h2>ค้นงานวิจัยสำหรับ Old Solutions</h2><p class="hint">ค้น Crossref ด้วยชื่อเรื่องและโจทย์ แล้วเปิดบทความเพื่อตรวจว่าวิธีใดตรงกับงานของคุณ</p>'+
+    '<div class="actions"><button id="old-search">ค้นบทความ</button><button id="old-chat">คัดลอกคำสั่งและเปิด ChatGPT</button></div>'+
+    '<p id="old-evidence-status" class="hint" role="status"></p><div id="old-evidence-list"></div><div id="old-prompt-fallback"></div>');
+  const status=$('old-evidence-status'),list=$('old-evidence-list'),button=$('old-search');
+  button.disabled=!field('title');
+  if(button.disabled)status.textContent='ใส่ Research Title เพื่อค้นบทความ';
+  button.onclick=async()=>{
+    button.disabled=true;list.replaceChildren();status.textContent='กำลังค้นบทความที่เกี่ยวข้อง…';
+    try{
+      const url=new URL('https://api.crossref.org/works');
+      url.search=new URLSearchParams({'query.bibliographic':query,filter:'type:journal-article',rows:'12',select:'title,DOI,issued,container-title'}).toString();
+      const result=await fetch(url,{signal:AbortSignal.timeout(12000)});
+      if(!result.ok)throw Error('Crossref '+result.status);
+      const data=await result.json();
+      const items=evidenceItems(data.message?.items||[]);
+      status.textContent=items.length?'พบ '+items.length+' บทความจาก Crossref · ตรวจบทความก่อนสรุปวิธีหรือข้อจำกัด':'ยังไม่พบบทความสำหรับคำค้นนี้';
+      const ol=document.createElement('ol');
+      for(const item of items){
+        const li=document.createElement('li'),link=document.createElement('a');
+        link.textContent=item.title;link.href='https://doi.org/'+item.doi.split('/').map(encodeURIComponent).join('/');
+        link.target='_blank';link.rel='noopener noreferrer';
+        li.append(link,document.createTextNode([item.year,item.venue].filter(Boolean).map(v=>' · '+v).join('')));
+        ol.append(li);
+      }
+      list.append(ol);
+    }catch{status.textContent='ค้น Crossref ไม่สำเร็จ ลองค้นอีกครั้งหรือเปิด ChatGPT จากปุ่มด้านบน';}
+    finally{button.disabled=false;}
+  };
+  $('old-chat').onclick=async()=>{
+    const prompt=oldResearchPrompt(quantity,'');
+    try{await navigator.clipboard.writeText(prompt);window.open('https://chatgpt.com/','_blank','noopener,noreferrer');status.textContent='คัดลอกคำสั่งแล้ว วางลงใน ChatGPT ได้เลย';}
+    catch{$('old-prompt-fallback').innerHTML='<label for="old-research-prompt">คำสั่งสำหรับคัดลอก</label><textarea id="old-research-prompt" readonly>'+escape(prompt)+'</textarea><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">เปิด ChatGPT</a>';$('old-research-prompt').select();}
+  };
+}
+
 function addDraftButtons(){
   for(const target of $('main').querySelectorAll('textarea[data-field],textarea[data-group]')){
     const label=target.labels?.[0]?.textContent || 'Research text';
@@ -602,6 +666,12 @@ function addDraftButtons(){
     if(kind==='oldNarrative')selector.innerHTML=oldCountControl(oldId,target.value);
     const oldQty=selector.querySelector('input');
     target.before(trigger,editor);editor.append(toggle);
+    if(oldQty){
+      const research=document.createElement('button');
+      research.type='button';research.className='draft-trigger';research.textContent='ค้นงานวิจัย / เปิด ChatGPT';
+      research.onclick=()=>openOldEvidence(Number(oldQty.value)||2);
+      editor.before(research);
+    }
     if(oldQty)editor.append(selector);
     editor.append(controls,target);
     trigger.addEventListener('click',()=>showDraft(target,label,editor,trigger));
@@ -671,7 +741,7 @@ function showDraft(target,label,editor,trigger){
   $('draft-redo').onclick=()=>generate(true);
   $('draft-prompt').onclick=async()=>{
     readDraft();
-    const prompt='Draft or revise only the manuscript subsection “'+label+'” in English. Preserve meaning and use only the evidence supplied below. Do not invent data, results, citations, or a References section. Flag missing evidence.\n\nRequested outcome\n'+($('draft-old-count')?'Provide exactly '+$('draft-old-count').value+' old solutions.\n':'')+session.instructions+'\n\nAuthor notes\n'+session.notes+'\n\nProject context\n'+writingPrompt();
+    const prompt=kind==='oldNarrative'?oldResearchPrompt(Number($('draft-old-count').value)||2,session.instructions):'Draft or revise only the manuscript subsection “'+label+'” in English. Preserve meaning and use only the evidence supplied below. Do not invent data, results, citations, or a References section. Flag missing evidence.\n\nRequested outcome\n'+($('draft-old-count')?'Provide exactly '+$('draft-old-count').value+' old solutions.\n':'')+session.instructions+'\n\nAuthor notes\n'+session.notes+'\n\nProject context\n'+writingPrompt();
     try{await navigator.clipboard.writeText(prompt);$('draft-status').textContent='คัดลอกคำสั่งแล้ว';}
     catch{$('draft-result').value=prompt;$('draft-result').select();$('draft-status').textContent='คัดลอกข้อความที่เลือก แล้ววางผลที่ได้กลับมา';}
   };
@@ -822,12 +892,6 @@ function createTitleDraft(section){
     }
   }
   if(section===1){
-    if(!state.old.length){
-      state.old.push({id:'title-old-1',name:'Simple baseline',detail:'Use a representative standard procedure for '+task+'.',gap:'Its suitability for the target conditions remains to be assessed.'},
-        {id:'title-old-2',name:'Established alternative',detail:'Select an established alternative that addresses the same outcome.',gap:'Review the evidence before stating a specific limitation.'});
-      state.fields['draft-snapshot-old']=JSON.stringify(state.old);
-      changed=true;
-    }
     if(!state.questions.length||state.questions.every(q=>!q.question?.trim()&&!q.objective?.trim())){
       const q1={id:state.questions[0]?.id||'title-rq-1',question:'How does '+method+' perform on '+task+' compared with relevant alternatives?',objective:'To compare the proposed and baseline approaches under a shared evaluation protocol.'};
       const q2={id:state.questions[1]?.id||'title-rq-2',question:'Under what conditions does '+method+' show different levels of performance?',objective:'To examine performance across the conditions represented in the evaluation.'};
