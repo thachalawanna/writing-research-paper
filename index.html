@@ -155,8 +155,8 @@ function methodStep(){
 }
 function renderContent() {
   switch(step){
-    case 0: return panel('ข้อมูลตั้งต้น', '<div class="row"><div>'+input('task','โจทย์ / Research task','เช่น Restaurant Recommendation','text')+'</div><div>'+input('context','บริบท / Research context','เช่น Chiang Mai, Thailand','text')+'</div></div>'+input('model','ชื่อ Proposed Model','','text')+input('mechanism','กลไกใหม่ / Novel mechanism','ประเด็นสำคัญที่แยกโมเดลจากแนวทางเดิม','text'))+
-      panel('ชื่อเรื่อง', '<div id="title-choices"></div>'+input('title','ชื่อเรื่องที่เลือก','','text'));
+    case 0: return panel('เริ่มจากชื่อเรื่อง',input('title','Research Title','ใส่ชื่อเรื่องภาษาอังกฤษ แล้วเลือก Introduction หรือส่วนอื่นได้ทันที','text'))+panel('ข้อมูลตั้งต้น', '<div class="row"><div>'+input('task','โจทย์ / Research task','เช่น Restaurant Recommendation','text')+'</div><div>'+input('context','บริบท / Research context','เช่น Chiang Mai, Thailand','text')+'</div></div>'+input('model','ชื่อ Proposed Model','','text')+input('mechanism','กลไกใหม่ / Novel mechanism','ประเด็นสำคัญที่แยกโมเดลจากแนวทางเดิม','text'))+
+      panel('ตัวเลือกชื่อเรื่อง', '<div id="title-choices"></div>');
     case 1: return panel('Problem', input('problem','ปัญหาและความสำคัญ','อธิบายบริบท ขนาดของปัญหา และผลกระทบจากข้อมูลที่มี'))+
       panel('Old Solutions', '<p class="hint">เลือกจำนวนแนวทางเดิมด้วยปุ่มเพิ่มและนำออก</p>'+collection('old'))+
       panel('Our Proposed Model',input('proposal','ภาพรวมโมเดล','อธิบายว่าโมเดลแก้ข้อจำกัดของแนวทางเดิมอย่างไร'))+
@@ -187,6 +187,7 @@ function issues(){
   need(3,state.baselines.length&&state.baselines.every(b=>b.name?.trim()&&b.reason?.trim()),'ระบุโมเดลเปรียบเทียบและเหตุผลที่เลือก');
   need(3,state.metrics.length&&state.metrics.every(m=>m.name?.trim()&&m.equation?.trim()&&m.definition?.trim()&&m.direction&&rqLabel(m.rq)),'ระบุสมการ นิยาม ทิศทาง และ RQ ของทุกตัวชี้วัด');
   need(4,state.results.length&&state.results.every(usableResult),'ตรวจค่าโปรโตคอล แหล่งหลักฐาน และการยืนยันทุกแถวผลทดลอง');
+  need(4,!field('generated-discussion')||field('discussion')!==field('generated-discussion'),'ตรวจร่าง Results and Discussion ด้วยหลักฐานจริง');
   need(4,field('discussion')&&field('novelty')&&field('limitations'),'เติม Discussion, Novelty และ Limitations');
   state.questions.forEach((q,i)=>{
     const n=i+1;
@@ -257,14 +258,15 @@ function markdown(){
 }
 function render(){
   $('nav').innerHTML=steps.map((name,i)=>'<button data-step="'+i+'" '+(i===step&&!showPreview?'aria-current="step"':'')+'>'+name+'</button>').join('');
-  $('main').innerHTML='<div class="hero"><h1>'+(showPreview?'Manuscript':steps[step])+'</h1><p>'+(showPreview?'ดูต้นฉบับตามลำดับสำหรับส่งวารสาร':'กรอกข้อมูลภาษาอังกฤษตามโครงงานของคุณ')+'</p></div>'+
+  $('main').innerHTML='<div class="hero"><h1>'+(showPreview?'Manuscript':steps[step])+'</h1><p>'+(showPreview?'ดูต้นฉบับตามลำดับสำหรับส่งวารสาร':'ใส่ชื่อเรื่องหนึ่งครั้ง แล้วเลือกส่วนที่ต้องการร่าง')+'</p></div>'+
     (showPreview?'<div class="actions panel"><button data-step="'+step+'">กลับไปแก้ไข</button><button class="primary" data-action="docx">ดาวน์โหลดทั้งฉบับ (.docx)</button><button data-action="md">ดาวน์โหลด Markdown</button><button class="primary" data-action="print">พิมพ์ / บันทึก PDF</button></div><article class="preview">'+outputHtml()+'</article>'
-      :renderContent()+'<div class="footer-actions">'+(step?'<button data-step="'+(step-1)+'">← ย้อนกลับ</button>':'<span></span>')+'<div class="actions"><button data-action="docx-section">ดาวน์โหลดส่วนนี้ (.docx)</button><button data-action="writing">ช่วยร่าง / ตรวจภาษา</button>'+(step<steps.length-1?'<button class="primary" data-step="'+(step+1)+'">ถัดไป →</button>':'<button class="primary" data-action="preview">ดูต้นฉบับ →</button>')+'</div></div>');
+      :(step&&!field('title')?'<p class="notice">ใส่ Research Title เพื่อสร้างร่างจากชื่อเรื่อง <button data-step="0">ไปที่ชื่อเรื่อง</button></p>':step?'<p class="hint">ร่างเบื้องต้นจากชื่อเรื่อง ตรวจข้อมูลและหลักฐานก่อนนำไปใช้</p>':'')+renderContent()+'<div class="footer-actions">'+(step?'<button data-step="'+(step-1)+'">← ย้อนกลับ</button>':'<span></span>')+'<div class="actions"><button data-action="docx-section">ดาวน์โหลดส่วนนี้ (.docx)</button><button data-action="writing">ช่วยร่าง / ตรวจภาษา</button>'+(step<steps.length-1?'<button class="primary" data-step="'+(step+1)+'">ถัดไป →</button>':'<button class="primary" data-action="preview">ดูต้นฉบับ →</button>')+'</div></div>');
   if(!showPreview)addDraftButtons();
   refresh();
 }
 function notify(message){$('message').textContent=message;}
 function navigate(next,preview=false){
+  if(!preview)createTitleDraft(next);
   step=next;showPreview=preview;render();
   window.scrollTo({top:0});const h=$('main').querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});
 }
@@ -462,7 +464,7 @@ function addDraftButtons(){
     trigger.setAttribute('aria-label','สร้างร่าง '+label);
     const editor=document.createElement('details');
     editor.className='manual-editor';
-    const toggle=document.createElement('summary');toggle.textContent='ดู / แก้ไขข้อความที่ใช้';
+    const toggle=document.createElement('summary');toggle.textContent='ดู / แก้ไขข้อความที่ใช้';editor.open=Boolean(target.value.trim());
     target.before(trigger,editor);editor.append(toggle,target);
     trigger.addEventListener('click',()=>showDraft(target,label,editor,trigger));
   }
@@ -571,6 +573,98 @@ async function exportWord(section){
   const filename=section===null?'research-manuscript.docx':['research-title','introduction','literature-review','research-methodology','results-and-discussion','conclusion','abstract-and-keywords'][section]+'.docx';
   const url=URL.createObjectURL(new Blob(zipStore(files),{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
   const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function titleBasedText(section){
+  const title=field('title');
+  const clean=title.replace(/^(Design and Evaluation of|An Evaluation of|A Study of)\s+/i,'').replace(/[.!?]+$/,'');
+  const split=clean.match(/^(.+?)\s+(?:for|to support)\s+(.+)$/i);
+  const using=clean.match(/^(.+?)\s+using\s+(.+)$/i);
+  const task=field('task')||split?.[2]||using?.[1]||clean;
+  const approach=field('model')||split?.[1]||using?.[2]||'the proposed approach';
+  const scope=field('context')?' in '+field('context'):'';
+  const generic=approach==='the proposed approach';
+  const method=generic?approach:'the proposed approach ('+approach+')';
+  const verified=verifiedResults();
+  const finding=selectedFinding();
+  const plans={
+    1:{
+      problem:'The research focuses on '+task+scope+'. The practical question is whether the task can be carried out more effectively under the conditions in which it will be used. To frame that question, the study must identify the users or units affected, the decision or outcome that matters to them, and the conditions under which existing practice falls short. The extent of the problem remains to be established from domain evidence.',
+      proposal:'The study proposes '+(generic?'an approach tailored to '+task:approach)+' as a candidate solution. The design will specify what information the approach receives, how it processes that information, and what output it returns. The evaluation will test whether this design addresses the selected problem under the same conditions as the comparison methods.',
+      contributions:'The planned contributions are a design for '+task+', a reproducible comparison against relevant alternatives, and an analysis of the conditions under which the approach may be useful. The final contribution statement should reflect the mechanism implemented and the effects observed.'
+    },
+    2:{
+      litGap:'The review should establish how previous work defines '+task+', what assumptions its approaches make, and how their performance has been evaluated. A defensible research gap would identify a specific condition or outcome that prior evaluations did not address adequately. The scope of that gap remains provisional until the relevant studies are reviewed.'
+    },
+    3:{
+      design:'The study will use a comparative evaluation to investigate '+task+'. Define the target outcome and unit of analysis, specify '+method+', prepare the evaluation data, and compare the proposed and baseline approaches under a shared protocol.',
+      architecture:'The design will specify the input, the processing stages, and the output for '+task+'. The model description should identify which stage introduces the proposed mechanism and what observable outcome would change if that mechanism is useful. A diagram can be added once these stages are defined.',
+      dataset:'The evaluation will use data relevant to '+task+scope+'. Before analysis, define the unit of observation, eligibility criteria, and rules for handling missing or duplicate observations. Report the dataset source, observation count, and preprocessing steps once established.',
+      setup:'Fix the evaluation protocol before comparing methods. Where data are divided into development and evaluation sets, use the development data for tuning and reserve evaluation data for final assessment. Record the split procedure, parameter settings, and conditions that affect reproducibility.',
+      comparison:'Compare '+method+' with a simple baseline and an established method suited to '+task+'. Evaluate each method on the same cases, using the same outcome definitions and comparable tuning conditions. Select and name the actual comparators before reporting results.',
+      evaluation:'Select a primary measure that directly answers the main research question and add secondary measures for relevant trade-offs. Specify each measure’s equation, variables, units, and direction once the outcome and study design are defined.'
+    },
+    4:{
+      discussion:verified.length?'The verified results are shown in the comparison table. Interpret any observed differences against the research questions, study conditions, and definitions of the measures.':'The comparison for '+task+' is planned. This section will report values for the proposed approach and each baseline under the same evaluation conditions, then interpret the differences in relation to the research questions. [Measured results pending.]',
+      novelty:'The evaluation can assess whether the distinguishing mechanism of '+method+' accounts for an observed difference. Where feasible, compare the full design with a version that omits the mechanism. [Evidence for the contribution pending.]',
+      limitations:'The scope of any finding will depend on the data source, sample coverage, baseline selection, and evaluation setting. [Confirm which limitations apply after the study is completed.]'
+    },
+    5:{
+      conclusion:'This research proposes a comparative study of '+task+scope+'. The final conclusion will state what the evaluation shows about '+method+' and identify the conditions under which the findings apply. '+(finding||'[Empirical conclusion pending.]'),
+      future:'Future work can evaluate the approach in a separate setting, test whether it transfers to another dataset or population, and examine the role of individual design choices. The priorities should follow from the limitations observed in the completed evaluation.'
+    },
+    6:{
+      abstract:'The research addresses '+task+scope+'. The study proposes '+(generic?'an approach designed for this task':approach)+' and plans to evaluate it against relevant alternatives. The evaluation will define comparable test conditions, document how the data are prepared, and select measures that answer the research questions. '+(finding||'[Insert the strongest verified finding after evaluation.]')+' The planned contribution is a model design and a reproducible assessment of where the approach may be useful.',
+      keywords:[task,field('model')||(!generic?approach:''),field('context'),'Comparative Evaluation','Model Design','Performance Measurement','Research Methodology'].map(v=>v.replaceAll(',',' ').trim()).filter(Boolean).filter((v,i,all)=>all.findIndex(a=>a.toLowerCase()===v.toLowerCase())===i).slice(0,5).join(', ')
+    }
+  };
+  return {task,method,fields:plans[section]||{}};
+}
+function createTitleDraft(section){
+  if(!section||!field('title'))return;
+  let changed=false;
+  if(field('draft-source-title')!==field('title')){
+    for(const [key,value] of Object.entries(state.fields)){
+      if(!key.startsWith('generated-'))continue;
+      const name=key.slice('generated-'.length);
+      if(state.fields[name]===value)delete state.fields[name];
+      delete state.fields[key];
+    }
+    for(const group of ['old','questions','literature']){
+      if(field('draft-snapshot-'+group)===JSON.stringify(state[group]))state[group]=[];
+      delete state.fields['draft-snapshot-'+group];
+    }
+    state.fields['draft-source-title']=field('title');
+    changed=true;
+  }
+  const {task,method,fields}=titleBasedText(section);
+  for(const [name,value] of Object.entries(fields)){
+    if(!field(name)){
+      state.fields[name]=value;state.fields['generated-'+name]=value;changed=true;
+      if(name==='abstract')state.fields.abstractBasis=abstractDraft();
+    }
+  }
+  if(section===1){
+    if(!state.old.length){
+      state.old.push({id:'title-old-1',name:'Simple baseline',detail:'Use a representative standard procedure for '+task+'.',gap:'Its suitability for the target conditions remains to be assessed.'},
+        {id:'title-old-2',name:'Established alternative',detail:'Select an established alternative that addresses the same outcome.',gap:'Review the evidence before stating a specific limitation.'});
+      state.fields['draft-snapshot-old']=JSON.stringify(state.old);
+      changed=true;
+    }
+    if(!state.questions.length||state.questions.every(q=>!q.question?.trim()&&!q.objective?.trim())){
+      const q1={id:state.questions[0]?.id||'title-rq-1',question:'How does '+method+' perform on '+task+' compared with relevant alternatives?',objective:'To compare the proposed and baseline approaches under a shared evaluation protocol.'};
+      const q2={id:state.questions[1]?.id||'title-rq-2',question:'Under what conditions does '+method+' show different levels of performance?',objective:'To examine performance across the conditions represented in the evaluation.'};
+      state.questions=[q1,q2,...state.questions.slice(2)];state.fields['draft-snapshot-questions']=JSON.stringify(state.questions);changed=true;
+    }
+  }
+  if(section===2&&!state.literature.length){
+    state.literature.push({id:'title-lit-1',heading:'Foundations and Task Definition',text:'Define '+task+' and explain the outcome that makes it relevant to the target setting.'},
+      {id:'title-lit-2',heading:'Existing Approaches',text:'Compare approaches that address the same task by their input requirements, assumptions, and intended outcomes.'},
+      {id:'title-lit-3',heading:'Evaluation and Open Questions',text:'Review how prior work evaluated progress, paying attention to comparison conditions and the evidence available for each outcome.'});
+    state.fields['draft-snapshot-literature']=JSON.stringify(state.literature);
+    changed=true;
+  }
+  if(changed)save();
 }
 
 render();
