@@ -602,41 +602,64 @@ function evidenceItems(items){
     return [{title,doi,year:item.issued?.['date-parts']?.[0]?.[0],venue:item['container-title']?.[0]}];
   });
 }
-function openOldEvidence(quantity){
+function recentOldWorks(items,minimumYear){
+  return evidenceItems(items).filter(item=>Number(item.year)>=minimumYear&&Number(item.year)<=new Date().getFullYear()).slice(0,10);
+}
+function describeOldWork(item){
+  // Use method names only when the publisher includes them in the title.
+  const match=item.title.match(/\b(?:random forests?|logistic regression|support vector machines?|gradient boosting|XGBoost|LightGBM|CatBoost|isolation forests?|deep learning|machine learning|federated learning|collaborative filtering|matrix factorization|case-based reasoning|knowledge graphs?|decision trees?|neural networks?|transformers?|graph neural networks?|ensemble learning|large language models?)\b/i);
+  return (match?match[0]+' — ':'')+'“'+item.title+'” ('+item.year+').';
+}
+function openOldEvidence(apply){
   const query=oldResearchQuery();
-  openDialog('<h2>ค้นงานวิจัยสำหรับ Old Solutions</h2><p class="hint">ค้น Crossref ด้วยชื่อเรื่องและโจทย์ แล้วเปิดบทความเพื่อตรวจว่าวิธีใดตรงกับงานของคุณ</p>'+
-    '<div class="actions"><button id="old-search">ค้นบทความ</button><button id="old-chat">คัดลอกคำสั่งและเปิด ChatGPT</button></div>'+
-    '<p id="old-evidence-status" class="hint" role="status"></p><div id="old-evidence-list"></div><div id="old-prompt-fallback"></div>');
-  const status=$('old-evidence-status'),list=$('old-evidence-list'),button=$('old-search');
+  const minimumYear=new Date().getFullYear()-4;
+  const flow=new AbortController();
+  openDialog('<h2>เลือก Old Solutions</h2><p class="hint">งานช่วง '+minimumYear+' เป็นต้นมา สูงสุด 10 รายการ เลือกงานที่ตรงกับโจทย์ของคุณ</p>'+
+    '<div class="actions"><button id="old-search">ค้นอีกครั้ง</button><button id="old-pick" class="primary" disabled>ใช้รายการที่เลือก (0)</button></div>'+
+    '<p id="old-evidence-status" class="hint" role="status"></p><div id="old-evidence-list"></div>');
+  const status=$('old-evidence-status'),list=$('old-evidence-list'),button=$('old-search'),pick=$('old-pick');
+  const dialog=$('dialog');
+  dialog.addEventListener('close',()=>flow.abort(),{once:true});
+  const chosen=new Map();
+  const sync=()=>{
+    pick.textContent='ใช้รายการที่เลือก ('+chosen.size+')';
+    pick.disabled=!chosen.size;
+  };
   button.disabled=!field('title');
-  if(button.disabled)status.textContent='ใส่ Research Title เพื่อค้นบทความ';
-  button.onclick=async()=>{
-    button.disabled=true;list.replaceChildren();status.textContent='กำลังค้นบทความที่เกี่ยวข้อง…';
+  if(button.disabled)status.textContent='ใส่ Research Title เพื่อค้นรายการ';
+  async function search(){
+    button.disabled=true;list.replaceChildren();chosen.clear();sync();
+    status.textContent='กำลังค้นบทความล่าสุดจาก Crossref…';
     try{
       const url=new URL('https://api.crossref.org/works');
-      url.search=new URLSearchParams({'query.bibliographic':query,filter:'type:journal-article',rows:'12',select:'title,DOI,issued,container-title'}).toString();
-      const result=await fetch(url,{signal:AbortSignal.timeout(12000)});
+      url.search=new URLSearchParams({'query.bibliographic':query,filter:'from-pub-date:'+minimumYear+'-01-01,type:journal-article',rows:'25',select:'title,DOI,issued,container-title'}).toString();
+      const result=await fetch(url,{signal:AbortSignal.any([flow.signal,AbortSignal.timeout(12000)])});
       if(!result.ok)throw Error('Crossref '+result.status);
       const data=await result.json();
-      const items=evidenceItems(data.message?.items||[]);
-      status.textContent=items.length?'พบ '+items.length+' บทความจาก Crossref · ตรวจบทความก่อนสรุปวิธีหรือข้อจำกัด':'ยังไม่พบบทความสำหรับคำค้นนี้';
-      const ol=document.createElement('ol');
+      if(flow.signal.aborted)return;
+      const items=recentOldWorks(data.message?.items||[],minimumYear);
+      status.textContent=items.length?'พบ '+items.length+' รายการ · เปิด DOI เพื่อตรวจวิธีและข้อจำกัดก่อนนำไปใช้':'ยังไม่พบงานในช่วงปีที่ค้นด้วยชื่อเรื่องนี้';
       for(const item of items){
-        const li=document.createElement('li'),link=document.createElement('a');
-        link.textContent=item.title;link.href='https://doi.org/'+item.doi.split('/').map(encodeURIComponent).join('/');
+        const row=document.createElement('div'),label=document.createElement('label'),box=document.createElement('input'),link=document.createElement('a');
+        row.className='item';label.className='check';box.type='checkbox';
+        label.append(box,document.createTextNode(describeOldWork(item)));
+        box.onchange=()=>{if(box.checked)chosen.set(item.doi,item);else chosen.delete(item.doi);sync();};
+        link.textContent='เปิดบทความ DOI'+(item.venue?' · '+item.venue:'');
+        link.href='https://doi.org/'+item.doi.split('/').map(encodeURIComponent).join('/');
         link.target='_blank';link.rel='noopener noreferrer';
-        li.append(link,document.createTextNode([item.year,item.venue].filter(Boolean).map(v=>' · '+v).join('')));
-        ol.append(li);
+        row.append(label,link);list.append(row);
       }
-      list.append(ol);
-    }catch{status.textContent='ค้น Crossref ไม่สำเร็จ ลองค้นอีกครั้งหรือเปิด ChatGPT จากปุ่มด้านบน';}
-    finally{button.disabled=false;}
+    }catch{
+      if(!flow.signal.aborted)status.textContent='ค้น Crossref ไม่สำเร็จ กดค้นอีกครั้งเพื่อลองใหม่';
+    }finally{button.disabled=false;}
+  }
+  button.onclick=search;
+  pick.onclick=()=>{
+    const draft=[...chosen.values()].map((item,i)=>(i+1)+'. '+describeOldWork(item)).join('\n\n');
+    if(!draft)return;
+    dialog.close();apply(draft,chosen.size);
   };
-  $('old-chat').onclick=async()=>{
-    const prompt=oldResearchPrompt(quantity,'');
-    try{await navigator.clipboard.writeText(prompt);window.open('https://chatgpt.com/','_blank','noopener,noreferrer');status.textContent='คัดลอกคำสั่งแล้ว วางลงใน ChatGPT ได้เลย';}
-    catch{$('old-prompt-fallback').innerHTML='<label for="old-research-prompt">คำสั่งสำหรับคัดลอก</label><textarea id="old-research-prompt" readonly>'+escape(prompt)+'</textarea><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">เปิด ChatGPT</a>';$('old-research-prompt').select();}
-  };
+  if(!button.disabled)search();
 }
 
 function addDraftButtons(){
@@ -668,8 +691,12 @@ function addDraftButtons(){
     target.before(trigger,editor);editor.append(toggle);
     if(oldQty){
       const research=document.createElement('button');
-      research.type='button';research.className='draft-trigger';research.textContent='ค้นงานวิจัย / เปิด ChatGPT';
-      research.onclick=()=>openOldEvidence(Number(oldQty.value)||2);
+      research.type='button';research.className='draft-trigger';research.textContent='เลือก Old Solutions';
+      research.onclick=()=>openOldEvidence((draft,size)=>{
+        target.value=draft;oldQty.value=size;editor.open=true;
+        report('เลือกแล้ว '+size+' รายการ · กดยอมรับเพื่อบันทึก');
+        target.focus();
+      });
       editor.before(research);
     }
     if(oldQty)editor.append(selector);
