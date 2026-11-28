@@ -12,7 +12,7 @@ nav{display:grid;gap:4px}nav button{text-align:left;background:none;border:0;pad
 .panel,.item{background:white;border:1px solid var(--line);border-radius:14px;padding:19px;margin:0 0 13px}.panel .item{background:#fbfcfa;padding:14px}.section-head{margin-bottom:16px}.section-head p{color:var(--muted)}label{display:block;font-size:14px;font-weight:650;margin:11px 0 5px}.hint{display:block;margin:0 0 5px;font-weight:400}input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #cbd8cf;border-radius:8px;background:white;padding:9px 10px}textarea{min-height:91px;resize:vertical;display:block}button{border:1px solid #cbd8cf;border-radius:8px;padding:8px 11px;background:white;font-weight:600;line-height:1.35}button:hover{filter:brightness(.96)}.primary{background:var(--green);color:white;border-color:var(--green)}.subtle{color:var(--muted)}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.item-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.item-head h3{margin:0}.review ul{padding-left:19px;margin:8px 0}.review li{margin:8px 0;font-size:13px}.review li button{display:inline;text-align:left;padding:0;border:0;font-weight:400;color:#754727}.tag{font-size:12px;font-weight:650;background:#e8f1e9;color:#245540;padding:4px 8px;border-radius:20px;white-space:nowrap}.status-line{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}.preview{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--line);border-radius:14px;padding:22px;font:17px/1.65 Georgia,serif}.diagram{max-width:100%;max-height:420px;display:block;margin:12px auto}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px;vertical-align:top;overflow-wrap:anywhere}.footer-actions{display:flex;justify-content:space-between;gap:10px;margin-top:15px}dialog{width:min(90vw,680px);border:1px solid var(--line);border-radius:13px;padding:22px;color:var(--ink)}dialog::backdrop{background:#172d26aa}dialog textarea{min-height:230px}.notice{background:#f7efdd;padding:10px 12px;border-radius:8px;color:#62451e;margin:10px 0}#message{margin:0;font-size:13px}.check{display:flex;gap:8px;align-items:start}.check input{margin-top:6px}.title-choice{text-align:left;width:100%;margin-bottom:5px}details{margin-top:12px}summary{cursor:pointer;font-weight:650}.print-manuscript{display:none}
 @media(max-width:1120px){.shell{grid-template-columns:185px minmax(0,1fr)}.review{grid-column:2;position:static}}@media(max-width:690px){.shell{display:block;padding-top:14px}aside{position:static;margin-bottom:13px}nav{display:flex;overflow:auto}nav button{flex:0 0 auto}nav button:nth-child(n+4){max-width:180px}aside .progress{margin-bottom:5px}.row{grid-template-columns:1fr}.review{margin-top:15px}.hero{padding:18px}.panel{padding:15px}}
 @media print{body{background:white}.shell,header,dialog{display:none!important}.print-manuscript{display:block;color:black;font:12pt/1.5 "Times New Roman",serif}.print-manuscript h1{font: bold 19pt "Times New Roman",serif}.print-manuscript h2{font:bold 14pt "Times New Roman",serif;break-after:avoid}.print-manuscript p{white-space:pre-wrap}.print-manuscript figure{break-inside:avoid}.print-manuscript table{font-size:10pt}}
-.draft-trigger{margin:2px 0 5px;color:var(--green)}.manual-editor{margin:2px 0 10px}.manual-editor summary{font-size:13px;color:var(--muted)}#dialog{max-height:90vh;overflow:auto}#dialog form{margin-top:10px}.draft-controls{margin:8px 0}.draft-controls input[type=number]{width:110px}.draft-controls .hint{margin:5px 0}</style>
+.draft-trigger{margin:2px 0 5px;color:var(--green)}.manual-editor{margin:2px 0 10px}.manual-editor summary{font-size:13px;color:var(--muted)}#dialog{max-height:90vh;overflow:auto}#dialog form{margin-top:10px}.draft-controls{margin:8px 0}.draft-controls input[type=number],.manual-editor input[type=number],#draft-old-count{width:110px}.draft-controls .hint{margin:5px 0}</style>
 </head>
 <body>
 <header><div class="brand"><span class="mark" aria-hidden="true">R</span> Research Writing Studio</div><div class="header-actions"><span id="save-status" role="status">บันทึกในเบราว์เซอร์</span><button id="project" type="button">จัดการโครงการ</button><button id="open-preview" type="button">ดูต้นฉบับ</button></div></header>
@@ -501,6 +501,38 @@ function fitQuestionWords(source,goal){
     return parts?parts[1]+fitDraftWords(parts[2],Math.max(1,budget-1)):line;
   }).join('\n');
 }
+function oldSolutionEntries(value){
+  const paragraphs=value.trim().split(/\n\s*\n/).filter(Boolean);
+  return paragraphs.map(paragraph=>paragraph.trim().replace(/^\d+[.)]\s+/,''));
+}
+function oldCountControl(id,value){
+  const count=Math.min(50,oldSolutionEntries(value).length||2);
+  return '<label for="'+id+'">จำนวนแนวทางเดิมที่ต้องการ</label><div class="actions"><input id="'+id+'" type="number" min="1" max="50" step="1" value="'+count+'"><button type="button" id="'+id+'-apply">ปรับจำนวน</button></div>';
+}
+function makeOldSolutions(value,total,wordGoal=0){
+  const entries=oldSolutionEntries(value);
+  const task=titleBasedText(1).task||'the research task';
+  const candidates=[
+    ['Manual review','Review each case against predefined criteria. Assess how consistently different reviewers apply those criteria.'],
+    ['Rule-based procedure','Apply explicit decision rules to '+task+'. Check whether the rules cover unusual cases.'],
+    ['Historical baseline','Use prior observations as a reference point. Assess whether changes over time limit comparability.'],
+    ['Statistical approach','Model the outcome using measurable factors. Check whether the assumptions fit the available data.'],
+    ['Similarity-based approach','Compare new cases with documented precedents. Assess how sensitive the approach is to the choice of similarity measure.'],
+    ['Expert assessment','Use domain experts to evaluate cases. Examine the consistency and reproducibility of their assessments.'],
+    ['Threshold-based screening','Use a predefined cutoff to flag cases for action. Examine how the cutoff affects missed cases and false alarms where relevant.'],
+    ['Benchmark method','Use a published or routinely adopted method for the same task. Verify that the benchmark can be evaluated under comparable conditions.'],
+    ['Hybrid approach','Combine established techniques for different stages of the task. Assess whether added complexity is justified by measured gains.']
+  ];
+  for(const [name,description] of candidates){
+    if(entries.length>=total)break;
+    if(!entries.some(entry=>entry.toLowerCase().startsWith(name.toLowerCase()+'.'))){
+      entries.push(name+'. Candidate for review. '+description);
+    }
+  }
+  while(entries.length<total)entries.push('[Identify an additional existing approach and verify its limitations.]');
+  return entries.slice(0,total).map((entry,i)=>(i+1)+'. '+fitDraftWords(entry,wordGoal?Math.max(1,Math.floor(wordGoal/total)-1):0)).join('\n\n');
+}
+
 function addDraftButtons(){
   for(const target of $('main').querySelectorAll('textarea[data-field],textarea[data-group]')){
     const label=target.labels?.[0]?.textContent || 'Research text';
@@ -523,7 +555,13 @@ function addDraftButtons(){
     let source=accepted;
     let revision=0;
     const report=message=>{status.textContent=(message?message+' · ':'')+count(target.value)+' คำ'+(goal.value?' / เป้าหมาย '+goal.value+' คำ':'');};
-    target.before(trigger,editor);editor.append(toggle,controls,target);
+    const selector=document.createElement('div');
+    const oldId=target.id+'-solutions';
+    if(kind==='oldNarrative')selector.innerHTML=oldCountControl(oldId,target.value);
+    const oldQty=selector.querySelector('input');
+    target.before(trigger,editor);editor.append(toggle);
+    if(oldQty)editor.append(selector);
+    editor.append(controls,target);
     trigger.addEventListener('click',()=>showDraft(target,label,editor,trigger));
     target.addEventListener('input',event=>{event.stopPropagation();report('รอตรวจ');});
     goal.addEventListener('input',()=>report(''));
@@ -532,9 +570,16 @@ function addDraftButtons(){
       if(update(target)===false){report('กรอก RQ และ RO ให้ครบเป็นคู่ เช่น RQ1. และ RO1.');return;}
       accepted=target.value;source=accepted;revision=0;report('บันทึกแล้ว');
     };
-    cancel.onclick=()=>{target.value=accepted;source=accepted;revision=0;report('กลับไปใช้ข้อความเดิมแล้ว');};
+    cancel.onclick=()=>{target.value=accepted;source=accepted;revision=0;if(oldQty)oldQty.value=Math.min(50,oldSolutionEntries(accepted).length||2);report('กลับไปใช้ข้อความเดิมแล้ว');};
     redo.onclick=()=>{
       if(goal.value&&!goal.checkValidity()){goal.reportValidity();return;}
+      if(oldQty){
+        if(!oldQty.checkValidity()||!oldQty.value){oldQty.reportValidity();return;}
+        const existing=oldSolutionEntries(target.value);
+        const usable=existing.length>=Number(oldQty.value)?target.value:[target.value,...oldSolutionEntries(source).filter(entry=>!existing.includes(entry))].filter(Boolean).join('\n\n');
+        target.value=makeOldSolutions(usable,Number(oldQty.value),Number(goal.value));
+        report('ร่างใหม่พร้อมตรวจ · '+oldQty.value+' แนวทาง');return;
+      }
       if(target.value!==accepted&&revision===0)source=target.value;
       const original=source||accepted||titleBasedText(step).fields[kind]||'';
       if(!original.trim()){report('ยังไม่มีข้อความสำหรับทำร่างใหม่');return;}
@@ -546,7 +591,8 @@ function addDraftButtons(){
       target.value=kind==='rqNarrative'?fitQuestionWords(draft,Number(goal.value)):fitDraftWords(draft,Number(goal.value));
       report(goal.value&&count(target.value)!==Number(goal.value)?'ร่างใหม่พร้อมตรวจ · จำนวนคำอาจต่างจากเป้าหมายเพื่อคงประโยคสมบูรณ์':'ร่างใหม่พร้อมตรวจ');
     };
-    target.addEventListener('draftaccepted',()=>{accepted=target.value;source=accepted;revision=0;report('บันทึกแล้ว');});
+    if(oldQty){oldQty.required=true;selector.querySelector('button').onclick=redo.onclick;}
+    target.addEventListener('draftaccepted',()=>{accepted=target.value;source=accepted;revision=0;if(oldQty)oldQty.value=Math.min(50,oldSolutionEntries(accepted).length||2);report('บันทึกแล้ว');});
     report('');
   }
 }
@@ -554,7 +600,7 @@ function showDraft(target,label,editor,trigger){
   const kind=target.dataset.field||target.dataset.key;
   const session=draftSessions.get(target)||{notes:target.value,instructions:'',revision:0};
   draftSessions.set(target,session);
-  openDialog('<h2>'+escape(label)+'</h2>'+
+  openDialog('<h2>'+escape(label)+'</h2>'+(kind==='oldNarrative'?oldCountControl('draft-old-count',target.value):'')+
     '<label for="draft-notes">ข้อมูลหรือประโยคที่ต้องการใช้ในร่าง</label><textarea id="draft-notes" style="min-height:90px">'+escape(session.notes)+'</textarea>'+
     '<label for="draft-instructions">อธิบายผลลัพธ์ที่ต้องการ</label><textarea id="draft-instructions" style="min-height:65px" placeholder="เช่น กระชับ, เป็นรายการ, คงข้อความเดิม หรืออธิบายประเด็นที่อยากเน้น">'+escape(session.instructions)+'</textarea>'+
     '<p class="hint">ร่างในเว็บใช้ข้อมูลที่กรอกและคำสั่งรูปแบบพื้นฐาน สำหรับคำสั่งเฉพาะ สามารถคัดลอกคำสั่งไปใช้กับเครื่องมือเขียนที่คุณเลือก แล้ววางผลกลับมาแก้ไขได้</p>'+
@@ -568,16 +614,19 @@ function showDraft(target,label,editor,trigger){
   function generate(redo){
     readDraft();
     if(redo)session.revision++;
-    const value = kind==='abstract' && !session.notes.trim() ? abstractDraft() : draftCopy(session.notes, session.instructions, kind, session.revision, target.value);
+    const qty=$('draft-old-count');
+    if(qty&&(!qty.value||!qty.checkValidity())){qty.reportValidity();return;}
+    const value = qty?makeOldSolutions(session.notes||target.value,Number(qty.value)):kind==='abstract' && !session.notes.trim() ? abstractDraft() : draftCopy(session.notes, session.instructions, kind, session.revision, target.value);
     if(!value){$('draft-status').textContent='ใส่ข้อมูลหรือประโยคที่จะใช้เป็นหลักฐานก่อนสร้างร่าง';return;}
     $('draft-result').value=value;
     $('draft-status').textContent='ร่างพร้อมตรวจ · '+count(value)+' คำ';
   }
+  if($('draft-old-count')){$('draft-old-count').required=true;$('draft-old-count-apply').onclick=()=>generate(false);}
   $('draft-generate').onclick=()=>generate(false);
   $('draft-redo').onclick=()=>generate(true);
   $('draft-prompt').onclick=async()=>{
     readDraft();
-    const prompt='Draft or revise only the manuscript subsection “'+label+'” in English. Preserve meaning and use only the evidence supplied below. Do not invent data, results, citations, or a References section. Flag missing evidence.\n\nRequested outcome\n'+session.instructions+'\n\nAuthor notes\n'+session.notes+'\n\nProject context\n'+writingPrompt();
+    const prompt='Draft or revise only the manuscript subsection “'+label+'” in English. Preserve meaning and use only the evidence supplied below. Do not invent data, results, citations, or a References section. Flag missing evidence.\n\nRequested outcome\n'+($('draft-old-count')?'Provide exactly '+$('draft-old-count').value+' old solutions.\n':'')+session.instructions+'\n\nAuthor notes\n'+session.notes+'\n\nProject context\n'+writingPrompt();
     try{await navigator.clipboard.writeText(prompt);$('draft-status').textContent='คัดลอกคำสั่งแล้ว';}
     catch{$('draft-result').value=prompt;$('draft-result').select();$('draft-status').textContent='คัดลอกข้อความที่เลือก แล้ววางผลที่ได้กลับมา';}
   };
